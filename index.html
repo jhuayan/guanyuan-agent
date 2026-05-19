@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>观问 - 周易反思教练</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="seal">观</div>
+          <div>
+            <strong>观问</strong>
+            <span>周易反思教练</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button type="button" class="active" data-view="cast">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v18M5 8h14M7 16h10" />
+            </svg>
+            <span>定问起卦</span>
+          </button>
+          <button type="button" data-view="reading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 5h16M4 12h16M4 19h16" />
+            </svg>
+            <span>卦象解读</span>
+          </button>
+          <button type="button" data-view="library" hidden>
+            <span class="nav-lockup" aria-hidden="true">仅管理员</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z" />
+            </svg>
+            <span>资料库</span>
+          </button>
+          <button type="button" data-view="auth-admin" hidden>
+            <span class="nav-lockup" aria-hidden="true">仅管理员</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l7 4v5c0 5-3.1 8.4-7 9-3.9-.6-7-4-7-9V7l7-4z" />
+              <path d="M9.5 12.5l1.7 1.7 3.3-3.9" />
+            </svg>
+            <span>登录审计</span>
+          </button>
+          <button type="button" data-view="ops-admin" hidden>
+            <span class="nav-lockup" aria-hidden="true">仅管理员</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 12h16" />
+              <path d="M12 4v16" />
+              <path d="M6.5 6.5h11v11h-11z" />
+            </svg>
+            <span>运行状态</span>
+          </button>
+          <button type="button" data-view="history" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 3v6h6M12 7v5l3 2" />
+            </svg>
+            <span>历史复盘</span>
+          </button>
+        </nav>
+
+        <div class="side-note">
+          本设计稿把卦象作为反思入口，把教练对话作为行动推进。页面默认是工具工作台，不做营销落地页。
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="shell-auth">
+          <button type="button" class="ghost auth-trigger" id="authOpenButton" aria-haspopup="dialog" aria-controls="authModal">登录</button>
+        </div>
+        <section class="view active" id="cast">
+          <div class="topbar">
+            <div class="title">
+              <h1>先把问题问清楚，再开始摇卦</h1>
+              <p>定问、起卦、解读和行动实验在同一条路径里完成，减少反复占问带来的焦虑。</p>
+            </div>
+            <div class="status-pill"><span class="dot"></span> 演示原型</div>
+          </div>
+
+          <div class="grid">
+            <div class="panel" id="reviewPanel">
+              <div class="panel-header">
+                <h2>定问工作台</h2>
+                <p>用户先写下原始问题，Agent 判断是否需要澄清。</p>
+              </div>
+              <div class="panel-body">
+                <div class="field">
+                  <label for="question">你想问什么？</label>
+                  <textarea id="question">我最近适不适合换工作？</textarea>
+                </div>
+
+                <div class="question-trace" id="questionTrace" hidden>
+                  <strong>已从原始问题收束到定问</strong>
+                  <p id="originalQuestionText">原始问题：我最近适不适合换工作？</p>
+                  <button class="ghost" id="restoreOriginalQuestion">回到原始问题</button>
+                </div>
+
+                <div class="clarify" id="clarifyBox" data-status="ready">
+                  <strong>Agent 建议先澄清</strong>
+                  <p>问题输入后，Agent 会判断是否需要先收束问题，再给出可直接写回输入框的定问建议。</p>
+                  <div class="clarify-options">
+                    <button>我想看清换工作的时机和主要风险</button>
+                    <button>我想判断现在的不满来自外部环境还是自己的期待</button>
+                    <button>我想找到一个低风险试探动作，而不是马上辞职</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>问题类型</label>
+                  <div class="chips" id="typeChips">
+                    <button class="chip selected">事业</button>
+                    <button class="chip">感情</button>
+                    <button class="chip">财务</button>
+                    <button class="chip">学业</button>
+                    <button class="chip">健康</button>
+                    <button class="chip">人际</button>
+                    <button class="chip">其他</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>起卦方式</label>
+                  <div class="segmented">
+                    <button class="active" id="autoMode">自动摇卦</button>
+                    <button id="manualMode">手动输入</button>
+                  </div>
+                  <div class="manual-lines" id="manualLines" hidden>
+                    <p class="field-hint">用于线下已经摇好卦的情况。请按卦盘显示顺序填写：上爻在最上，初爻在最下；系统计算时仍按初爻到上爻排卦。</p>
+                    <div class="manual-line"><span>上爻</span><select><option value="">请选择</option><option value="8">少阴 8，阴爻静</option><option value="7">少阳 7，阳爻静</option><option value="6">老阴 6，阴爻动</option><option value="9">老阳 9，阳爻动</option></select></div>
+                    <div class="manual-line"><span>五爻</span><select><option value="">请选择</option><option value="8">少阴 8，阴爻静</option><option value="7">少阳 7，阳爻静</option><option value="6">老阴 6，阴爻动</option><option value="9">老阳 9，阳爻动</option></select></div>
+                    <div class="manual-line"><span>四爻</span><select><option value="">请选择</option><option value="8">少阴 8，阴爻静</option><option value="7">少阳 7，阳爻静</option><option value="6">老阴 6，阴爻动</option><option value="9">老阳 9，阳爻动</option></select></div>
+                    <div class="manual-line"><span>三爻</span><select><option value="">请选择</option><option value="8">少阴 8，阴爻静</option><option value="7">少阳 7，阳爻静</option><option value="6">老阴 6，阴爻动</option><option value="9">老阳 9，阳爻动</option></select></div>
+                    <div class="manual-line"><span>二爻</span><select><option value="">请选择</option><option value="8">少阴 8，阴爻静</option><option value="7">少阳 7，阳爻静</option><option value="6">老阴 6，阴爻动</option><option value="9">老阳 9，阳爻动</option></select></div>
+                    <div class="manual-line"><span>初爻</span><select><option value="">请选择</option><option value="8">少阴 8，阴爻静</option><option value="7">少阳 7，阳爻静</option><option value="6">老阴 6，阴爻动</option><option value="9">老阳 9，阳爻动</option></select></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>解读引擎</label>
+                  <div class="segmented">
+                    <button class="active" id="localProvider">本地规则</button>
+                    <button id="remoteProvider">远程 API</button>
+                  </div>
+                  <p class="field-hint" id="apiStatus">远程 API 状态：检测中</p>
+                </div>
+
+                <div class="field" id="remoteModelField" hidden>
+                  <label for="remoteModelSelect">远程模型</label>
+                  <select id="remoteModelSelect">
+                    <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+                    <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+                  </select>
+                  <p class="field-hint" id="remoteModelHint">默认推荐使用 DeepSeek V4 Flash。</p>
+                </div>
+
+                <div class="diagnostics" id="diagnosticsPanel">
+                  <div class="diagnostics-row">
+                    <span>远程配置</span>
+                    <strong id="diagHealthPill" class="tag">检测中</strong>
+                    <p id="diagHealthText">正在检测远程接口状态</p>
+                  </div>
+                  <div class="diagnostics-row">
+                    <span>模型评测</span>
+                    <strong id="diagBenchmarkPill" class="tag">待检测</strong>
+                    <p id="diagBenchmarkText">默认生产候选模型是 deepseek-v4-flash，检测到远程模型后会显示评测结论。</p>
+                  </div>
+                  <div class="diagnostics-row">
+                    <span>问题澄清</span>
+                    <strong id="diagClarifyPill" class="tag">本地规则</strong>
+                    <p id="diagClarifyText">当前将使用本地规则澄清问题</p>
+                  </div>
+                  <div class="diagnostics-row">
+                    <span>卦象解读</span>
+                    <strong id="diagInterpretPill" class="tag">本地规则</strong>
+                    <p id="diagInterpretText">当前将使用本地规则生成解读</p>
+                  </div>
+                </div>
+
+                <div class="benchmark-notice" id="benchmarkNotice" hidden>
+                  <strong id="benchmarkNoticeTitle">当前模型更适合继续评估</strong>
+                  <p id="benchmarkNoticeText">检测到远程模型后，这里会提示它是否适合作为当前默认模型。</p>
+                </div>
+
+                <div class="repeat-guard" id="repeatGuard" hidden>
+                  <strong>建议先回看上一次卦象</strong>
+                  <p id="repeatGuardText">同一问题短时间内反复起卦，可能会增加焦虑。建议先完成上一次的行动实验后再复盘。</p>
+                  <div class="mini-actions">
+                    <button class="secondary" id="openRepeatCase">查看上次卦例</button>
+                    <button class="ghost" id="continueRepeatCast">仍然起卦</button>
+                  </div>
+                </div>
+
+                <div class="actions">
+                  <button class="primary" id="shakeButton">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2v20M5 12h14" />
+                    </svg>
+                    开始摇卦
+                  </button>
+                  <button class="secondary" id="toReading">查看示例解读</button>
+                  <button class="ghost" id="saveDraft">保存草稿</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>流程状态</h2>
+                <p>用明确步骤提示用户，降低玄学感带来的不确定焦虑。</p>
+              </div>
+              <div class="panel-body">
+                <div class="flow" id="flow">
+                  <div class="step done"><div class="step-index">1</div><div><strong>写下原始问题</strong><span>用户表达当前困惑。</span></div></div>
+                  <div class="step active"><div class="step-index">2</div><div><strong>澄清定问</strong><span>把“想问事业”收束为可解读的问题。</span></div></div>
+                  <div class="step"><div class="step-index">3</div><div><strong>三枚铜钱起卦</strong><span>从初爻到上爻生成六爻。</span></div></div>
+                  <div class="step"><div class="step-index">4</div><div><strong>资料增强解读</strong><span>检索卦辞、爻辞、规则和案例。</span></div></div>
+                  <div class="step"><div class="step-index">5</div><div><strong>行动实验</strong><span>形成 72 小时内可验证的小行动。</span></div></div>
+                </div>
+
+                <div class="hexagram-visual" id="previewHexagram" aria-label="示例卦象">
+                  <div class="yao yin"><span></span><span></span></div>
+                  <div class="yao"><span></span></div>
+                  <div class="yao yin moving"><span></span><span></span></div>
+                  <div class="yao moving"><span></span></div>
+                  <div class="yao yin"><span></span><span></span></div>
+                  <div class="yao"><span></span></div>
+                </div>
+
+                <p class="screen-note" id="flowNote">黄色爻表示动爻。点击“开始摇卦”会真实生成六爻、计算本卦变卦，并保存到本地历史。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="reading">
+          <div class="topbar">
+            <div class="title">
+              <h1>卦象解读与教练式追问</h1>
+              <p>结果页先给卦象和明确判断，再展开这一次具体怎么断、关键卡点在哪里。</p>
+            </div>
+            <div class="status-pill"><span class="dot"></span> 已保存卦例</div>
+          </div>
+
+          <div class="reading-layout">
+            <aside class="panel">
+              <div class="panel-header">
+                <h2>卦象信息</h2>
+                <p id="castTime">起卦时间：待起卦</p>
+              </div>
+              <div class="panel-body result-summary">
+                <div class="followup-panel followup-panel-side">
+                  <strong class="followup-panel-title">继续追问这次卦象</strong>
+                  <p class="followup-note">你可以直接追问这条卦里的细节，比如用神、世应、动爻、应期，或者问“那我接下来该先盯哪一侧”。</p>
+                  <div class="followup-quick-asks" id="followupQuickAsks"></div>
+                  <div class="followup-composer">
+                    <label class="sr-only" for="followupInput">继续追问这次卦象</label>
+                    <textarea
+                      id="followupInput"
+                      rows="3"
+                      placeholder="继续追问这次卦象，比如：为什么你说现在还没坐实？"
+                    ></textarea>
+                    <div class="followup-actions">
+                      <p class="screen-note" id="followupMeta">追问会围绕这一条卦继续往下拆，不会重新起卦。</p>
+                      <button class="primary" id="sendFollowup">发送追问</button>
+                    </div>
+                  </div>
+                  <div class="followup-thread" id="followupThread" aria-live="polite"></div>
+                </div>
+                <div class="summary-row"><span>定问</span><strong id="readingQuestion">换工作的时机与主要风险</strong></div>
+                <div class="summary-row" id="originalQuestionRow" hidden><span>原始问题</span><strong id="originalQuestionValue">我最近适不适合换工作？</strong></div>
+                <div class="summary-row"><span>定问来源</span><strong id="readingClarifySource">用户直接定问</strong></div>
+                <div class="summary-row"><span>本卦</span><strong id="primaryHexagram">乾为天</strong></div>
+                <div class="summary-row"><span>变卦</span><strong id="changedHexagram">天风姤</strong></div>
+                <div class="summary-row"><span>动爻</span><strong id="movingLines">九三、初六</strong></div>
+                <div class="summary-row"><span>解读来源</span><strong id="readingInterpretSource">本地规则解读</strong></div>
+                <div class="summary-row"><span>检索策略</span><strong id="readingRetrievalStrategy">核心资料优先</strong></div>
+                <div class="summary-row"><span>卦宫</span><strong id="readingPalace">乾宫 · 六世</strong></div>
+                <div class="summary-row"><span>月建</span><strong id="readingMonthBuild">辰土</strong></div>
+                <div class="summary-row"><span>日辰旬空</span><strong id="readingDayXunkong">庚寅日 · 午未空</strong></div>
+                <div class="summary-row"><span>优先用神</span><strong id="readingYongshen">官鬼爻</strong></div>
+                <div class="summary-row"><span>取用神落点</span><strong id="readingYongshenTarget">四爻官鬼申金</strong></div>
+                <div class="summary-row"><span>初步倾向</span><strong id="readingTendency">拉扯中</strong></div>
+                <div class="hexagram-pair" aria-label="本卦与变卦卦象">
+                  <div class="hexagram-figure">
+                    <span class="hexagram-figure-label">本卦</span>
+                    <div class="hexagram-board" id="resultPrimaryHexagram"></div>
+                  </div>
+                  <div class="hexagram-figure">
+                    <span class="hexagram-figure-label">变卦</span>
+                    <div class="hexagram-board" id="resultChangedHexagram"></div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>结构化解读</h2>
+                <p>先说人话结论，再解释这次卦象到底在提醒什么。</p>
+              </div>
+              <div class="panel-body copy">
+                <div class="followup-latest-answer">
+                  <div class="followup-latest-answer-header">
+                    <h3>最新回答</h3>
+                    <span id="followupLatestMeta">顺着当前这条卦继续拆</span>
+                  </div>
+                  <div class="followup-latest-answer-body" id="followupLatestAnswer">你一旦开始追问，最新的回答会固定显示在这里，方便一眼看到我刚刚是怎么顺着这条卦往下讲的。</div>
+                </div>
+
+                <h3>三、断卦结论</h3>
+                <div id="plainConclusionText" class="narrative-block result-block">现在更重要的不是立刻做决定，而是先把关键信息补齐。</div>
+                <div class="result-basis narrative-block" id="resultBasisText">这句结论会优先按卦里的用神、动爻、世应和应期信号来落，不够硬的月份不会强报。</div>
+                <div class="core-analysis-list conclusion-list">
+                  <section class="core-analysis-item">
+                    <h4 id="conclusionOutcomeTitle">1. 结果判断</h4>
+                    <div id="conclusionOutcomeText" class="narrative-block">先直接回答这件事最后更像会、不会，还是眼下还不能断死。</div>
+                  </section>
+                  <section class="core-analysis-item">
+                    <h4>2. 过程与压力</h4>
+                    <div id="conclusionPressureText" class="narrative-block">再看这件事推进过程中，真正会卡在哪一层、哪一侧。</div>
+                  </section>
+                  <section class="core-analysis-item">
+                    <h4>3. 当前状态</h4>
+                    <div id="conclusionStateText" class="narrative-block">再把卦里的术语翻成大白话，说清它现在到底处于什么阶段。</div>
+                  </section>
+                  <section class="core-analysis-item">
+                    <h4>4. 节奏与建议</h4>
+                    <div id="conclusionAdviceText" class="narrative-block">最后说清接下来先做什么、盯什么，才最不容易断偏。</div>
+                  </section>
+                </div>
+
+                <h3>二、卦象核心信息分析</h3>
+                <div class="core-analysis-list">
+                  <section class="core-analysis-item">
+                    <h4>1. 用神选取</h4>
+                    <div id="coreAnalysisYongshenText" class="narrative-block">先取与问题最相关的一爻为用神，再看为什么取它。</div>
+                  </section>
+                  <section class="core-analysis-item">
+                    <h4>2. 用神旺衰与动变</h4>
+                    <div id="coreAnalysisStrengthText" class="narrative-block">再看这层条件眼下是得力、受制，还是只是看起来有动静。</div>
+                  </section>
+                  <section class="core-analysis-item">
+                    <h4>3. 世爻与动爻关系</h4>
+                    <div id="coreAnalysisShiYingText" class="narrative-block">再分清是谁先动、哪一侧先卡，哪条动线真在主导结果。</div>
+                  </section>
+                  <section class="core-analysis-item">
+                    <h4>4. 变卦与总体趋势</h4>
+                    <div id="coreAnalysisTrendText" class="narrative-block">最后再看这卦整体是往坐实上推，还是只让过程先热起来。</div>
+                  </section>
+                </div>
+                <div id="judgmentNarrativeText" class="narrative-block">先看用神落点，再看世应与动爻如何发力，最后把月日生克和现实问题串成结论。</div>
+
+                <h3>这次卦象在提醒你什么</h3>
+                <div id="interpretationText" class="narrative-block">这次卦象更像是在说：你确实有向外打开局面的动力，但真正要看的不是“该不该立刻走”，而是你是否已经掌握足够信息。当前最重要的变化点，是把不满转化成可验证的外部探索。</div>
+
+                <h3>放到你的问题里是什么意思</h3>
+                <div id="meaningForYouText" class="narrative-block">放在换工作这件事上，就是先聊人、看岗位、查真实要求，而不是只凭现在的情绪直接跳。</div>
+
+                <h3>一、起卦信息与排盘</h3>
+                <div id="castingOverviewText" class="narrative-block">起卦时间、月建日辰、旬空、本卦与变卦信息会先在这里汇总。</div>
+                <div class="process-grid">
+                  <div class="process-card">
+                    <strong>排卦结果</strong>
+                    <p id="processPaiguaText">先根据六次起卦结果排出本卦、变卦和动爻，确定这次卦的基本骨架。</p>
+                  </div>
+                  <div class="process-card">
+                    <strong>装卦落点</strong>
+                    <p id="processYongshenText">先看这类问题最该取什么为用神，再看它和世应、六亲之间的关系。</p>
+                  </div>
+                  <div class="process-card">
+                    <strong>动爻与世应</strong>
+                    <p id="processMovingText">动爻是变化点，世应是自己与对象，两者一起决定这件事是得助还是受阻。</p>
+                  </div>
+                  <div class="process-card">
+                    <strong>断卦主线</strong>
+                    <p id="processJudgmentText">最后不是直接说好坏，而是把用神、旺衰、动变和现实问题串成一个判断链。</p>
+                  </div>
+                </div>
+
+                <h3>这次卦里最该抓的点</h3>
+                <div class="judgment-grid">
+                  <div class="judgment-card">
+                    <strong>用神</strong>
+                    <p id="judgmentYongshenText">先看这次到底取什么为用神，以及它落在哪一爻。</p>
+                  </div>
+                  <div class="judgment-card">
+                    <strong>元神</strong>
+                    <p id="judgmentYuanshenText">再看有没有生扶用神的助力。</p>
+                  </div>
+                  <div class="judgment-card">
+                    <strong>忌神</strong>
+                    <p id="judgmentJishenText">忌神更像直接牵制点，要看它会不会压住结果。</p>
+                  </div>
+                  <div class="judgment-card">
+                    <strong>仇神</strong>
+                    <p id="judgmentChoushenText">仇神不一定正面冲突，但会消耗节奏和稳定性。</p>
+                  </div>
+                </div>
+                <div class="judgment-grid">
+                  <div class="judgment-card">
+                    <strong>世应关系</strong>
+                    <p id="judgmentShiYingText">世应关系会决定这件事更像自己主动推进，还是外部条件在压着走。</p>
+                  </div>
+                  <div class="judgment-card">
+                    <strong>动爻重点</strong>
+                    <p id="judgmentMovingLineText">动爻会告诉你这件事最明显的变化点落在哪里。</p>
+                  </div>
+                  <div class="judgment-card">
+                    <strong>初步倾向</strong>
+                    <p id="judgmentTendencyText">先看用神、世应、动爻与月日关系，再判断这件事眼下偏有利、偏受阻，还是仍在拉扯。</p>
+                  </div>
+                </div>
+
+                <h3>装卦摘要</h3>
+                <div class="mounting-panel">
+                  <div class="mounting-card">
+                    <div class="mounting-card-header">
+                      <strong id="mountingPrimaryTitle">本卦装卦</strong>
+                      <span id="mountingPrimaryMeta">乾宫 · 六世</span>
+                    </div>
+                    <div class="mounting-table" id="mountingPrimaryRows"></div>
+                  </div>
+                  <div class="mounting-card">
+                    <div class="mounting-card-header">
+                      <strong id="mountingChangedTitle">变卦装卦</strong>
+                      <span id="mountingChangedMeta">巽宫 · 一世</span>
+                    </div>
+                    <div class="mounting-table" id="mountingChangedRows"></div>
+                  </div>
+                </div>
+
+                <h3>你现在最适合做的一个动作</h3>
+                <div class="action-plan">
+                  <div class="action-field">
+                    <label for="actionInput">72 小时动作</label>
+                    <textarea id="actionInput" aria-label="行动">约一位目标行业朋友聊 30 分钟</textarea>
+                  </div>
+                  <div class="action-field">
+                    <label for="criteriaInput">完成标志</label>
+                    <textarea id="criteriaInput" aria-label="成功标准">记录三个岗位真实要求</textarea>
+                  </div>
+                  <div class="action-field">
+                    <label for="recheckInput">出现这些信号，建议重看判断</label>
+                    <textarea id="recheckInput" aria-label="复核信号">如果很快出现与当前判断相反的明确信号，建议回到这条卦重新校准。</textarea>
+                  </div>
+                  <div class="action-actions">
+                    <p class="screen-note" id="actionMeta">保存行动后，系统会默认把 72 小时后设为建议复盘时间。</p>
+                    <button class="primary" id="saveAction">保存行动</button>
+                  </div>
+                </div>
+
+                <div id="readingSourcesSection" hidden>
+                <h3>资料依据</h3>
+                <div class="source-workbench">
+                  <div class="source-list" id="sourceList">
+                    <div class="source">
+                      <div class="source-header">
+                        <strong>《乾卦断法笔记》</strong>
+                        <div class="source-actions">
+                          <button class="ghost">查看详情</button>
+                        </div>
+                      </div>
+                      <div class="source-summary">默认先收起内容，需要时再展开查看原文片段。</div>
+                    </div>
+                    <div class="source">
+                      <div class="source-header">
+                        <strong>案例：换工作前的九三动</strong>
+                        <div class="source-actions">
+                          <button class="ghost">查看详情</button>
+                        </div>
+                      </div>
+                      <div class="source-summary">默认先收起内容，需要时再展开查看原文片段。</div>
+                    </div>
+                  </div>
+                </div>
+                </div>
+
+                <h3>卦象依据</h3>
+                <p class="classic-summary" id="lineText">乾卦重在主动、进取和自我要求，但动爻提示当前并非只靠冲劲即可推进。九三有“终日乾乾，夕惕若”的意味，更像是在提醒你：行动可以有，但要持续校准风险。</p>
+                <button class="ghost classic-toggle" id="toggleClassicText">查看卦辞 / 象辞 / 动爻</button>
+                <div class="classic-text" id="classicText" hidden>
+                  <div><span>卦辞</span><p id="judgmentText">元亨利贞。</p></div>
+                  <div><span>象辞</span><p id="imageText">天行健，君子以自强不息。</p></div>
+                  <div><span>动爻</span><p id="movingText">九三：君子终日乾乾，夕惕若，厉无咎。</p></div>
+                </div>
+
+                <h3>教练式追问</h3>
+                <div class="coach-list" id="coachList">
+                  <div class="coach"><strong>先看事实</strong><p>如果先不急着下结论，这件事里你最需要补齐的一个事实是什么？</p><button class="ghost">带回继续想</button></div>
+                  <div class="coach"><strong>先看在意什么</strong><p>这次真正卡住你的，更像是风险、期待落差，还是舍不得放掉某个好处？</p><button class="ghost">带回继续想</button></div>
+                  <div class="coach"><strong>先做小验证</strong><p>未来 72 小时，你最愿意先做哪个低风险动作，把情况看清一点？</p><button class="ghost">带回继续想</button></div>
+                </div>
+
+                <h3>提醒与边界</h3>
+                <div class="risk-card" id="safetyCard">
+                  <strong id="safetyTitle">提醒与边界</strong>
+                  <p class="note" id="safetyNoticeText">本解读适合作为自我反思参考，不构成职业、投资、法律或心理咨询建议。重大决定建议结合现实信息和专业意见。</p>
+                  <ul class="risk-list" id="safetyBulletList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="library">
+          <div class="topbar">
+            <div class="title">
+              <h1>资料库管理</h1>
+              <p>把经典原文、断卦规则、案例笔记和风格范例转成可检索的知识库。</p>
+            </div>
+            <button class="primary" id="reindexButton">重新索引</button>
+          </div>
+
+          <div class="grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>上传资料</h2>
+                <p>支持 Markdown、TXT、PDF、DOC、DOCX。上传后进入解析、切分和向量化流程。</p>
+              </div>
+              <div class="panel-body">
+                <div class="upload-zone">
+                  <div>
+                    <strong>拖拽文件到这里</strong>
+                    <span>或点击选择文件，建议先上传 20-50 篇最可信资料</span>
+                    <input id="fileInput" type="file" multiple accept=".txt,.md,.pdf,.doc,.docx" hidden />
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top: 16px">
+                  <label>资料分类</label>
+                  <select>
+                    <option>六爻规则</option>
+                    <option>经典原文</option>
+                    <option>卦象解释</option>
+                    <option>断卦案例</option>
+                    <option>个人笔记</option>
+                    <option>风格范例</option>
+                  </select>
+                </div>
+
+                <div class="actions">
+                  <button class="primary" id="uploadButton">上传并索引</button>
+                  <button class="ghost">查看处理日志</button>
+                </div>
+
+                <div class="import-feedback" id="importFeedback">
+                  <div class="import-feedback-head">
+                    <strong id="importFeedbackTitle">等待选择资料</strong>
+                    <span class="tag" id="importFeedbackTone">未开始</span>
+                  </div>
+                  <p id="importFeedbackBody">选择文件后，我会在这里告诉你哪些能导入、哪些需要处理。</p>
+                  <p class="screen-note" id="importSelectionSummary">还没有选择文件。</p>
+                  <div class="import-feedback-list" id="importFeedbackList" hidden></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>索引状态</h2>
+                <p>让用户知道 Agent 解读时可用的资料范围。</p>
+              </div>
+              <div class="panel-body">
+                <div class="stats">
+                  <div class="stat"><strong id="docCount">0</strong><span>原始文档</span></div>
+                  <div class="stat"><strong id="chunkCount">0</strong><span>检索片段</span></div>
+                  <div class="stat"><strong id="readyRate">0%</strong><span>已抽取</span></div>
+                </div>
+
+                <div class="chips library-filters" id="libraryStatusFilters" style="margin-top: 16px">
+                  <button class="chip selected" type="button" data-library-filter="all">全部</button>
+                  <button class="chip" type="button" data-library-filter="needsReindex">待重新索引</button>
+                  <button class="chip" type="button" data-library-filter="localReady">本地可用</button>
+                  <button class="chip" type="button" data-library-filter="builtIn">内置资料</button>
+                </div>
+                <p class="screen-note" id="libraryStatusSummary">当前显示全部资料，刚导入的文件会额外标出。</p>
+
+                <div class="field" style="margin-top: 16px">
+                  <label for="librarySearch">检索调试</label>
+                  <input id="librarySearch" value="用神 动爻" />
+                </div>
+
+                <div class="actions">
+                  <button class="secondary" id="librarySearchButton">搜索资料</button>
+                  <button class="ghost" id="librarySearchClearButton" type="button">清空检索</button>
+                  <button class="ghost" id="librarySearchMatchToggleButton" type="button" hidden>只看命中文档</button>
+                </div>
+
+                <div class="search-trail" id="librarySearchTrail" hidden></div>
+
+                <div class="source-list" id="librarySearchResults" style="margin-top: 16px"></div>
+
+                <div class="file-list" id="fileList" style="margin-top: 16px">
+                  <div class="file-item">
+                    <div><strong>乾卦断法笔记.md</strong><p>六爻规则 · 已索引 · 126 个片段</p></div>
+                    <span class="tag green">可用</span>
+                  </div>
+                  <div class="file-item">
+                    <div><strong>换工作卦例合集.pdf</strong><p>断卦案例 · 处理中 · 42 个片段</p></div>
+                    <span class="tag gold">处理中</span>
+                  </div>
+                  <div class="file-item">
+                    <div><strong>解读风格范例.docx</strong><p>风格范例 · 已索引 · 35 个片段</p></div>
+                    <span class="tag green">可用</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <section class="view" id="ops-admin">
+          <div class="topbar">
+            <div class="title">
+              <h1>运行状态与备份</h1>
+              <p>把服务运行概览、数据库体量和备份动作收在这里，方便管理员在上线前后快速看清状态。</p>
+            </div>
+            <div class="status-pill"><span class="dot"></span> 仅管理员</div>
+          </div>
+
+          <div class="grid admin-audit-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>运行概览</h2>
+                <p>查看当前服务启动时间、请求量、错误数，以及运行时数据库的体量和记录数。</p>
+              </div>
+              <div class="panel-body">
+                <div class="actions">
+                  <button class="secondary" id="adminOpsRefreshButton" type="button">刷新状态</button>
+                </div>
+                <div class="screen-note" id="adminOpsMeta">正在等待管理员刷新运行状态。</div>
+                <div class="history-insight-grid admin-ops-grid" id="adminOpsGrid"></div>
+                <div class="review-signal-card admin-ops-card" id="adminOpsErrorCard">
+                  <strong id="adminOpsErrorTitle">最近还没有错误记录</strong>
+                  <p id="adminOpsErrorBody">等服务出现错误后，这里会显示最近一次异常的时间、路径和状态码。</p>
+                </div>
+                <div class="screen-note" id="adminErrorLogsMeta" style="margin-top: 14px">最近错误日志会显示在这里。</div>
+                <div class="source-list auth-audit-list" id="adminErrorLogsList"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>运行时备份</h2>
+                <p>把当前 SQLite 运行库快照备份到本地目录，给内测和上线前留一个能回滚的落点。</p>
+              </div>
+              <div class="panel-body">
+                <div class="actions">
+                  <button class="secondary" id="adminBackupButton" type="button">创建备份</button>
+                  <button class="ghost" id="adminBackupPruneButton" type="button">清理旧备份</button>
+                </div>
+                <div class="review-signal-card admin-ops-card" id="adminBackupCard">
+                  <strong id="adminBackupTitle">还没有创建运行时备份</strong>
+                  <p id="adminBackupBody">点击上面的按钮后，这里会显示最新备份的时间、文件路径和大小。</p>
+                </div>
+                <div class="screen-note" id="adminBackupsMeta" style="margin-top: 14px">最近备份清单会显示在这里。</div>
+                <div class="source-list auth-audit-list" id="adminBackupsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="auth-admin">
+          <div class="topbar">
+            <div class="title">
+              <h1>登录审计与保护</h1>
+              <p>把注册、登录失败、锁定状态和保护机制单独放在这里，方便管理员排查认证问题。</p>
+            </div>
+            <div class="status-pill"><span class="dot"></span> 仅管理员</div>
+          </div>
+
+          <div class="grid admin-audit-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>登录审计</h2>
+                <p>最近的注册、登录失败、登录成功和退出记录会先显示在这里，方便管理员排查问题。</p>
+              </div>
+              <div class="panel-body">
+                <div class="actions">
+                  <input id="authAuditUsername" type="text" placeholder="按用户名筛，比如 demo" />
+                  <button class="secondary" id="authAuditRefreshButton" type="button">刷新审计</button>
+                </div>
+                <div class="screen-note" id="authAuditMeta">正在读取最近的认证事件。</div>
+                <div class="source-list auth-audit-list" id="authAuditList"></div>
+                <div class="screen-note" id="authLockedMeta" style="margin-top: 14px">正在读取当前被锁定的用户名。</div>
+                <div class="source-list auth-audit-list" id="authLockedList"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>登录保护状态</h2>
+                <p>按用户名查看失败次数和临时锁定状态，方便确认失败保护有没有按预期生效。</p>
+              </div>
+              <div class="panel-body">
+                <div class="field">
+                  <label for="authSecurityUsername">用户名</label>
+                  <input id="authSecurityUsername" type="text" placeholder="比如 demo / admin" />
+                </div>
+                <div class="actions">
+                  <button class="secondary" id="authSecurityLookupButton" type="button">查询状态</button>
+                </div>
+                <div class="review-signal-card auth-security-card" id="authSecurityCard">
+                  <strong id="authSecurityTitle">还没有查询用户名</strong>
+                  <p id="authSecurityBody">输入用户名后，这里会显示最近失败次数、失败窗口和是否处于临时锁定中。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="history">
+          <div class="topbar">
+            <div class="title">
+              <h1>历史卦例与复盘</h1>
+              <p>把每一次问卦沉淀为可复盘的案例，而不是停留在一次性答案。</p>
+            </div>
+            <button class="secondary" id="exportMarkdown">导出 Markdown</button>
+          </div>
+
+          <div class="grid">
+            <div class="panel">
+            <div class="panel-header">
+              <h2>近期卦例</h2>
+              <p>支持按主问题类型，再叠加解读链路、行动状态和复盘状态筛选。</p>
+            </div>
+              <div class="panel-body">
+                <div class="chips" id="historyFilters" style="margin-bottom: 14px">
+                  <button class="chip selected" data-history-filter="all">全部</button>
+                  <button class="chip" data-history-filter="事业">事业</button>
+                  <button class="chip" data-history-filter="待复盘">待复盘</button>
+                  <button class="chip" data-history-filter="已复盘">已复盘</button>
+                </div>
+
+                <div class="history-toolbar">
+                  <div class="history-filter-group">
+                    <label for="historyRouteFilter">解读链路</label>
+                    <select id="historyRouteFilter">
+                      <option value="">全部</option>
+                      <option value="remote">远程解读</option>
+                      <option value="local">本地解读</option>
+                      <option value="fallback">已回退本地</option>
+                    </select>
+                  </div>
+                  <div class="history-filter-group">
+                    <label for="historyActionFilter">行动状态</label>
+                    <select id="historyActionFilter">
+                      <option value="">全部</option>
+                      <option value="1">已保存行动</option>
+                      <option value="0">未保存行动</option>
+                    </select>
+                  </div>
+                  <div class="history-filter-group">
+                    <label for="historyReviewFilter">复盘状态</label>
+                    <select id="historyReviewFilter">
+                      <option value="">全部</option>
+                      <option value="1">已复盘</option>
+                      <option value="0">未复盘</option>
+                    </select>
+                  </div>
+                  <div class="history-filter-group">
+                    <label for="historyReviewAlignmentFilter">复盘判断</label>
+                    <select id="historyReviewAlignmentFilter">
+                      <option value="">全部</option>
+                      <option value="supports">更接近原判断</option>
+                      <option value="recheck">更接近反证信号</option>
+                      <option value="reframe">需要重新定问或起卦</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="history-insights" id="historyInsights"></div>
+
+                <div class="history-list" id="historyList">
+                  <div class="history-item">
+                    <div><h3>换工作的时机与主要风险</h3><p>乾为天 → 天风姤 · 行动实验待完成</p></div>
+                    <span class="tag gold">待复盘</span>
+                  </div>
+                  <div class="history-item">
+                    <div><h3>是否继续推进一个合作项目</h3><p>水雷屯 → 风雷益 · 已补充实际结果</p></div>
+                    <span class="tag green">已复盘</span>
+                  </div>
+                  <div class="history-item">
+                    <div><h3>我该如何处理当前沟通僵局</h3><p>泽火革 → 泽山咸 · 已保存行动</p></div>
+                    <span class="tag">进行中</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>复盘记录</h2>
+                <p>复盘问题对应 PRD 中的教练式机制。</p>
+              </div>
+              <div class="panel-body">
+                <div class="review-plan">
+                  <p class="review-intro">复盘不是判断“准不准”，而是回看这次行动带来了什么事实、什么帮助、什么新理解。</p>
+                  <div class="review-signal-card">
+                    <strong>这次优先留意的复核信号</strong>
+                    <p id="reviewRecheckSignal">如果后续现实发展更接近这里写的反向信号，说明这次判断可能要回头重看。</p>
+                  </div>
+                  <div class="review-step">
+                    <label for="actualOutcome">1. 实际发生了什么？</label>
+                    <textarea id="actualOutcome">我和目标公司的朋友聊了 30 分钟，发现岗位比想象中更偏销售，需要重新评估。</textarea>
+                  </div>
+                  <div class="review-step">
+                    <label for="helpfulPart">2. 哪部分解读有帮助？</label>
+                    <textarea id="helpfulPart">“先获得真实信息，而不是马上做决定”很有帮助。</textarea>
+                  </div>
+                  <div class="review-step">
+                    <label for="newUnderstanding">3. 现在你会怎样重新理解这个问题？</label>
+                    <textarea id="newUnderstanding">我真正想换的不是公司，而是工作内容和成长空间。</textarea>
+                  </div>
+                  <div class="review-step">
+                    <label for="reviewAlignment">4. 现实更接近哪一边？</label>
+                    <select id="reviewAlignment" aria-label="复盘判断走向">
+                      <option value="">请选择</option>
+                      <option value="supports">更接近原判断</option>
+                      <option value="recheck">更接近反证信号</option>
+                      <option value="reframe">需要重新定问或重新起卦</option>
+                    </select>
+                  </div>
+                  <div class="review-actions">
+                    <p class="screen-note">保存后，这条卦例会进入“已复盘”，后续可以在历史页继续查看和导出。</p>
+                    <button class="primary" id="saveReview">保存复盘</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="usageGuideModal" hidden>
+      <div class="modal-shell modal-shell-wide">
+        <section class="modal-panel usage-guide-modal" role="dialog" aria-modal="true" aria-labelledby="usageGuideTitle">
+          <div class="modal-header">
+            <div class="auth-card-header">
+              <strong id="usageGuideTitle">摇卦占卜使用说明</strong>
+              <p>为获得更准确的占卜结果，请在使用前先看完这几条。</p>
+            </div>
+            <button type="button" class="icon-button" id="usageGuideClose" aria-label="关闭使用说明">×</button>
+          </div>
+
+          <div class="usage-guide-content">
+            <ol class="usage-guide-list">
+              <li>
+                <strong>时间要求</strong>
+                <p>占卜时请务必提供<strong>准确的北京时间</strong>。若您身处境外，请先将当地时间换算为北京时间（系统将自动依据北京时间转换为古代时辰进行占卜）。</p>
+              </li>
+              <li>
+                <strong>摇卦方式</strong>
+                <p>系统虽支持自动摇卦功能，但<strong>强烈推荐您使用手动摇卦</strong>。请连续摇卦 6 次，并<strong>严格按照摇卦顺序</strong>将每次结果告知 AI。示例：6 次摇卦结果依次为阳阳阴、阳阴阳、阴阳阳、阳阳阳、阴阴阴、阴阳阴。</p>
+              </li>
+              <li>
+                <strong>工具替代</strong>
+                <p>若手边没有铜钱，可用 3 枚硬币或其他<strong>规格完全一致的 3 个物件</strong>代替。阴阳定义为：<strong>图案简洁的一面为阳，图案复杂的一面为阴</strong>。以常见硬币为例：有国徽/花卉图案的一面为阳，有文字面额的一面为阴。</p>
+              </li>
+              <li>
+                <strong>问卦原则</strong>
+                <p>请遵循<strong>一事一问</strong>原则，每一卦仅可询问一个问题。若您的问题涉及多个方面，建议拆分为若干独立小问题分别占卜。</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="usage-guide-actions">
+            <button type="button" class="primary" id="usageGuideConfirm">我已阅读，开始使用</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="authModal" hidden>
+      <div class="modal-shell">
+        <section class="modal-panel auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+          <div class="modal-header">
+            <div class="auth-card-header">
+              <strong id="authTitle">匿名体验中</strong>
+              <p id="authSubtitle">登录后可以把卦例、行动和复盘稳定挂到你的账户下。</p>
+            </div>
+            <button type="button" class="icon-button" id="authModalClose" aria-label="关闭登录弹窗">×</button>
+          </div>
+
+          <div class="segmented auth-segmented" id="authModeSwitch">
+            <button type="button" class="active" id="authLoginMode">登录</button>
+            <button type="button" id="authRegisterMode">注册</button>
+          </div>
+
+          <form class="auth-form" id="authForm">
+            <div class="auth-field" id="authDisplayNameField" hidden>
+              <label for="authDisplayName">显示名</label>
+              <input id="authDisplayName" type="text" placeholder="比如：花花" autocomplete="nickname" />
+            </div>
+            <div class="auth-field">
+              <label for="authUsername">用户名</label>
+              <input id="authUsername" type="text" placeholder="3-32 位字母、数字或 ._-" autocomplete="username" />
+            </div>
+            <div class="auth-field">
+              <label for="authPassword">密码</label>
+              <input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password" />
+            </div>
+            <div class="auth-actions">
+              <button type="submit" class="primary" id="authSubmitButton">登录并接管当前记录</button>
+            </div>
+          </form>
+
+          <div class="auth-user" id="authUserPanel" hidden>
+            <p class="auth-user-meta" id="authUserMeta">当前账户：--</p>
+            <div class="auth-actions">
+              <button type="button" class="ghost" id="authLogoutButton">退出登录</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

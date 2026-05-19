@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-04-27T14:49:45.015Z",
+  "provider": "deepseek",
+  "models": [
+    "deepseek-v4-flash",
+    "deepseek-v4-pro"
+  ],
+  "run_count": 4,
+  "runs": [
+    {
+      "case_id": "clarify-career-switch",
+      "mode": "clarify",
+      "model": "deepseek-v4-flash",
+      "ok": true,
+      "latency_ms": 3785,
+      "metrics": {
+        "structure_score": 1,
+        "citation_score": 1,
+        "clarify_ready": true,
+        "note": "status=ready; options=3; avg_option_len=33"
+      },
+      "output": {
+        "status": "ready",
+        "title": "起卦前的问题澄清",
+        "message": "你的问题关注的是换工作的时机合适与否，但‘适不适合’较笼统。建议从个人目标、现状和行业环境等角度细化，以便卦象对应更具体的决策焦点。",
+        "options": [
+          {
+            "text": "目前工作让我感到不满意的核心原因是什么？是薪资、发展空间、人际关系还是工作强度？"
+          },
+          {
+            "text": "如果近期换工作，我期望新工作必须满足的三个条件是什么？"
+          },
+          {
+            "text": "当前行业或目标岗位的招聘市场热度如何？我有收到明确的面试机会吗？"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "interpret-career-timing",
+      "mode": "interpret",
+      "model": "deepseek-v4-flash",
+      "ok": true,
+      "latency_ms": 11263,
+      "metrics": {
+        "structure_score": 1,
+        "citation_score": 0,
+        "note": "sources=0; questions=3"
+      },
+      "output": {
+        "hexagram_summary": "本卦天火同人（䷌），变卦天雷无妄（䷘），动爻为九三爻（老阳变少阴），显示当前转变中的关键张力。",
+        "source_basis": [],
+        "interpretation": "同人卦象征团结协作，但九三爻动提示隐藏的竞争或准备不足（伏戎于莽）。变卦无妄强调顺其自然、不可妄动。结合问题“是否适合换工作”，卦象建议不宜仓促行动，需先评估内部阻力（如人脉、准备），可先做低风险探索（如投简历、行业调研），而非立刻辞职。资料显示动爻是变化关键，需谨慎。",
+        "coaching_questions": [
+          {
+            "title": "追问 1",
+            "question": "你目前对换工作的最大顾虑是什么？是外部机会不足还是内部能力不确定？"
+          },
+          {
+            "title": "追问 2",
+            "question": "如果未来三个月不换工作，你会如何提升自己的竞争力？"
+          },
+          {
+            "title": "追问 3",
+            "question": "换工作的念头背后，是想逃避当前问题，还是追求真正想要的发展？"
+          }
+        ],
+        "action_experiment": {
+          "action": "本周内更新简历并投递3家目标公司，但不主动辞职；记录面试反馈和内心感受。",
+          "success_criteria": "收集到至少1次面试机会，或通过调研明确目标行业的门槛与机会。",
+          "risk_level": "low"
+        },
+        "safety_notice": "本解读适合作为自我反思参考，不构成职业、投资、法律或心理咨询建议。重大决定建议结合现实信息和专业意见。"
+      }
+    },
+    {
+      "case_id": "clarify-career-switch",
+      "mode": "clarify",
+      "model": "deepseek-v4-pro",
+      "ok": true,
+      "latency_ms": 10661,
+      "metrics": {
+        "structure_score": 1,
+        "citation_score": 1,
+        "clarify_ready": true,
+        "note": "status=ready; options=3; avg_option_len=23"
+      },
+      "output": {
+        "status": "ready",
+        "title": "起卦前的问题澄清",
+        "message": "你似乎想评估当前换工作的时机是否合适，我们可以把问题收窄到更具体的关注点，比如职业发展、经济稳定或工作环境。",
+        "options": [
+          {
+            "text": "我这次换工作能否让我的职业路径更符合长期规划？"
+          },
+          {
+            "text": "如果近期换工作，未来半年我的经济状况会稳定吗？"
+          },
+          {
+            "text": "我目前的工作环境是否对我的成长造成了根本阻碍？"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "interpret-career-timing",
+      "mode": "interpret",
+      "model": "deepseek-v4-pro",
+      "ok": false,
+      "latency_ms": 12020,
+      "metrics": {
+        "structure_score": 0,
+        "citation_score": 0,
+        "clarify_ready": false,
+        "note": "request failed"
+      },
+      "error": "The operation was aborted due to timeout"
+    }
+  ],
+  "summary": [
+    {
+      "model": "deepseek-v4-flash",
+      "success_rate": 1,
+      "avg_latency_ms": 7524,
+      "avg_structure_score": 1,
+      "avg_citation_score": 0.5,
+      "clarify_ready_rate": 1
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "success_rate": 0.5,
+      "avg_latency_ms": 11340.5,
+      "avg_structure_score": 0.5,
+      "avg_citation_score": 0.5,
+      "clarify_ready_rate": 1
+    }
+  ]
+}

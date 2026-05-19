@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-04-27T14:56:43.232Z",
+  "provider": "deepseek",
+  "models": [
+    "deepseek-v4-flash",
+    "deepseek-v4-pro"
+  ],
+  "run_count": 4,
+  "runs": [
+    {
+      "case_id": "clarify-career-switch",
+      "mode": "clarify",
+      "model": "deepseek-v4-flash",
+      "ok": true,
+      "latency_ms": 5851,
+      "prompt_bytes": 1336,
+      "profile": {
+        "timeoutMs": 10000
+      },
+      "metrics": {
+        "structure_score": 1,
+        "citation_score": 1,
+        "clarify_ready": true,
+        "note": "status=ready; options=3; avg_option_len=34"
+      },
+      "output": {
+        "status": "ready",
+        "title": "起卦问题澄清",
+        "message": "你问的是否适合换工作，核心可能在时机、自身准备或外部机会。以下建议可帮你把问题收窄，更具体地起卦。",
+        "options": [
+          {
+            "text": "我目前的工作状态和行业环境如何？我想了解现在换工作是否时机成熟。"
+          },
+          {
+            "text": "我考虑换工作，但不确定自己是否具备目标岗位所需的核心能力？我想聚焦自身能力差距。"
+          },
+          {
+            "text": "我手头有一个具体的工作机会，想评估接受它对长远职业发展的利弊。"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "interpret-career-timing",
+      "mode": "interpret",
+      "model": "deepseek-v4-flash",
+      "ok": true,
+      "latency_ms": 11213,
+      "prompt_bytes": 2891,
+      "profile": {
+        "timeoutMs": 12000,
+        "promptOptions": {
+          "sourceExcerptLimit": 180
+        }
+      },
+      "metrics": {
+        "structure_score": 1,
+        "citation_score": 1,
+        "note": "sources=1; questions=3"
+      },
+      "output": {
+        "hexagram_summary": "主卦天火同人（13），变卦天雷无妄（25），动爻九三。同人卦象征团结合作，但九三爻动提示隐藏的竞争或埋伏；无妄卦强调不妄为、顺其自然。整体建议谨慎行动。",
+        "source_basis": [
+          {
+            "source_id": "career#1",
+            "summary": "动爻代表变化中的关键张力，适合先设计低风险验证动作，再评估是否真正转向。"
+          }
+        ],
+        "interpretation": "从卦象看，同人卦本为和谐、合作之象，但九三爻动（老阳变阴），爻辞有“伏戎于莽，升其高陵，三岁不兴”之意，暗示目前可能隐藏着阻力或竞争，贸然行动可能三年难成。变卦无妄提醒不要强求，应遵循自然规律。结合资料来源，当前不适合立即跳槽，而应通过低风险行动验证方向。",
+        "coaching_questions": [
+          {
+            "title": "追问 1",
+            "question": "你目前对现有工作的不满具体是哪些方面？是否有可以通过内部调整改善的部分？"
+          },
+          {
+            "title": "追问 2",
+            "question": "如果暂时不换工作，你可以做哪些小实验来探索新的职业可能性？"
+          },
+          {
+            "title": "追问 3",
+            "question": "你对于新工作的预期值是什么？这些预期是否建立在真实信息基础上？"
+          }
+        ],
+        "action_experiment": {
+          "action": "在未来三天内，与一位目标行业的朋友或同事进行一次非正式交流，了解该行业实际工作情况。",
+          "success_criteria": "通过交流，获得至少三个关于新岗位的客观信息（如日常任务、压力来源、发展路径）。",
+          "risk_level": "low"
+        },
+        "safety_notice": "本解读适合作为自我反思参考，不构成职业、投资、法律或心理咨询建议。重大决定建议结合现实信息和专业意见。"
+      }
+    },
+    {
+      "case_id": "clarify-career-switch",
+      "mode": "clarify",
+      "model": "deepseek-v4-pro",
+      "ok": true,
+      "latency_ms": 10780,
+      "prompt_bytes": 1336,
+      "profile": {
+        "timeoutMs": 18000
+      },
+      "metrics": {
+        "structure_score": 1,
+        "citation_score": 1,
+        "clarify_ready": true,
+        "note": "status=ready; options=3; avg_option_len=29"
+      },
+      "output": {
+        "status": "ready",
+        "title": "帮你把问题收窄一点",
+        "message": "你关注的“适不适合”背后，可能涉及时机、准备程度或方向是否匹配。我们可以聚焦其中一个维度来让问题更可行动。",
+        "options": [
+          {
+            "text": "如果我现在换工作，更可能获得薪资增长还是更好的成长空间？"
+          },
+          {
+            "text": "我在当前岗位上再坚持半年，是否比立即跳槽更有利于长期发展？"
+          },
+          {
+            "text": "我近期考虑的这个新行业/新岗位，与我当下的能力和状态是否匹配？"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "interpret-career-timing",
+      "mode": "interpret",
+      "model": "deepseek-v4-pro",
+      "ok": false,
+      "latency_ms": 28005,
+      "prompt_bytes": 2891,
+      "profile": {
+        "timeoutMs": 28000,
+        "promptOptions": {
+          "sourceExcerptLimit": 120,
+          "includeImage": false,
+          "includeJudgment": false,
+          "includeMovingLineTexts": false
+        }
+      },
+      "metrics": {
+        "structure_score": 0,
+        "citation_score": 0,
+        "clarify_ready": false,
+        "note": "request failed"
+      },
+      "error": "The operation was aborted due to timeout"
+    }
+  ],
+  "summary": [
+    {
+      "model": "deepseek-v4-flash",
+      "success_rate": 1,
+      "avg_latency_ms": 8532,
+      "avg_structure_score": 1,
+      "avg_citation_score": 1,
+      "clarify_ready_rate": 1
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "success_rate": 0.5,
+      "avg_latency_ms": 19392.5,
+      "avg_structure_score": 0.5,
+      "avg_citation_score": 0.5,
+      "clarify_ready_rate": 1
+    }
+  ]
+}

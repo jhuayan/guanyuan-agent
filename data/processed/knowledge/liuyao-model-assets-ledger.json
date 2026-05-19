@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-05-05T18:47:40.413Z",
+  "summary": {
+    "assets": 8,
+    "structuredRuleCount": 9,
+    "knowledgeCardCount": 60,
+    "caseMemoryCount": 21,
+    "caseRuleCardCount": 13,
+    "domainCount": 14
+  },
+  "byLayer": [
+    {
+      "layer": "structured_rules",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    },
+    {
+      "layer": "knowledge_cards",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    },
+    {
+      "layer": "case_memory",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    },
+    {
+      "layer": "case_rule_cards",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    },
+    {
+      "layer": "judgment_engine",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    },
+    {
+      "layer": "mounting_engine",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    },
+    {
+      "layer": "prompt_context",
+      "count": 1,
+      "full": 0,
+      "partial": 1
+    },
+    {
+      "layer": "output_translation",
+      "count": 1,
+      "full": 1,
+      "partial": 0
+    }
+  ],
+  "portabilitySummary": {
+    "full": 7,
+    "partial": 1
+  },
+  "entries": [
+    {
+      "id": "handbook-rules",
+      "layer": "structured_rules",
+      "title": "六爻手册结构化规则",
+      "path": "src/data/liuyao-handbook-rules.js",
+      "portability": "full",
+      "note": "规则已写成数据结构，换模型后仍可直接参与装卦、用神、旺衰、应期判断。",
+      "status": "active"
+    },
+    {
+      "id": "knowledge-cards",
+      "layer": "knowledge_cards",
+      "title": "正式知识卡片库",
+      "path": "src/data/liuyao-knowledge-cards.js",
+      "portability": "full",
+      "note": "资料已抽成稳定知识卡，换模型后仍可通过 prompt/context 直接调用。",
+      "status": "active"
+    },
+    {
+      "id": "case-memory",
+      "layer": "case_memory",
+      "title": "类似卦例记忆卡",
+      "path": "src/data/liuyao-case-index.js",
+      "portability": "full",
+      "note": "类似卦例已变成结构化索引，不依赖当前模型记忆。",
+      "status": "active"
+    },
+    {
+      "id": "case-rule-cards",
+      "layer": "case_rule_cards",
+      "title": "案例派生规则卡",
+      "path": "src/data/liuyao-case-rule-cards.js",
+      "portability": "full",
+      "note": "稳定案例教训已沉淀成正式规则卡，换模型后可直接继承。",
+      "status": "active"
+    },
+    {
+      "id": "judgment-engine",
+      "layer": "judgment_engine",
+      "title": "结构化判断骨架",
+      "path": "src/lib/liuyao-judgment.js",
+      "portability": "full",
+      "note": "支持项、牵制项、世应关系、动爻重点、案例规则排序都在本地规则层完成。",
+      "status": "active"
+    },
+    {
+      "id": "mounting-engine",
+      "layer": "mounting_engine",
+      "title": "装卦计算骨架",
+      "path": "src/lib/liuyao-mounting.js",
+      "portability": "full",
+      "note": "卦宫、世应、六亲、六神、旬空、月破等装卦结果由本地逻辑计算。",
+      "status": "active"
+    },
+    {
+      "id": "prompt-wiring",
+      "layer": "prompt_context",
+      "title": "知识与规则接入层",
+      "path": "src/lib/prompt-builder.js",
+      "portability": "partial",
+      "note": "换模型后仍能接入同一批知识资产，但具体吃得多深取决于新模型的遵循度。",
+      "status": "active"
+    },
+    {
+      "id": "output-translation",
+      "layer": "output_translation",
+      "title": "规则主导的结论翻译层",
+      "path": "src/lib/agent.js",
+      "portability": "full",
+      "note": "题型结论翻译、行动建议、反证信号等已大量规则化，换模型时仍可保底输出。",
+      "status": "active"
+    }
+  ]
+}

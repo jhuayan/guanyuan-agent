@@ -1,0 +1,1058 @@
+{
+  "generated_at": "2026-04-30T09:18:58.231Z",
+  "raw_dir": "data/raw",
+  "supported_extensions": [
+    ".doc",
+    ".docx",
+    ".md",
+    ".pdf",
+    ".pptx",
+    ".txt"
+  ],
+  "documents": [
+    {
+      "id": "bazi-38王虎应-命理真诀导读雷集66页-pdf",
+      "filename": "38王虎应-命理真诀导读雷集66页.pdf",
+      "path": "data/raw/bazi/38王虎应-命理真诀导读雷集66页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 15810494,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-东方代码启示录-概念篇-八字教学基础版本-pdf",
+      "filename": "《东方代码启示录》概念篇 八字教学基础版本.pdf",
+      "path": "data/raw/bazi/《东方代码启示录》概念篇 八字教学基础版本.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 955456,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-命运之王-李居明著-pdf",
+      "filename": "【命运之王】__李居明著.pdf",
+      "path": "data/raw/bazi/【命运之王】__李居明著.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 99962509,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-八字-pdf",
+      "filename": "八字.pdf",
+      "path": "data/raw/bazi/八字.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1181054,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-华山八字学讲义-朱辰彬著-doc",
+      "filename": "华山八字学讲义（朱辰彬著).doc",
+      "path": "data/raw/bazi/华山八字学讲义（朱辰彬著).doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 571904,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-朱辰彬东方代码启示录八字内部文字资料-适合打印-150页-pdf",
+      "filename": "朱辰彬东方代码启示录八字内部文字资料(适合打印）150页.pdf",
+      "path": "data/raw/bazi/朱辰彬东方代码启示录八字内部文字资料(适合打印）150页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 3356285,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-李居明-八字用神实战录上239页-pdf",
+      "filename": "李居明-八字用神实战录上239页.pdf",
+      "path": "data/raw/bazi/李居明-八字用神实战录上239页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 31202505,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-李居明-八字用神实战录下287页-pdf",
+      "filename": "李居明-八字用神实战录下287页.pdf",
+      "path": "data/raw/bazi/李居明-八字用神实战录下287页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 30636341,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-李居明-姓名创运学328页-pdf",
+      "filename": "李居明-姓名创运学328页.pdf",
+      "path": "data/raw/bazi/李居明-姓名创运学328页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 16254869,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-李居明-教算命293页-pdf",
+      "filename": "李居明-教算命293页.pdf",
+      "path": "data/raw/bazi/李居明-教算命293页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 27896460,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "bazi-李居明四柱算命术-pdf",
+      "filename": "李居明四柱算命术.pdf",
+      "path": "data/raw/bazi/李居明四柱算命术.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 8920496,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "chashing-断事通灵-pdf",
+      "filename": "断事通灵.pdf",
+      "path": "data/raw/chashing/断事通灵.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 7426659,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "chashing-断砂水理气真诀-pdf",
+      "filename": "断砂水理气真诀.pdf",
+      "path": "data/raw/chashing/断砂水理气真诀.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 35795115,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "chashing-断章及案例-pdf",
+      "filename": "断章及案例.pdf",
+      "path": "data/raw/chashing/断章及案例.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 42081543,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "chashing-查事法电子书-pdf",
+      "filename": "查事法电子书.pdf",
+      "path": "data/raw/chashing/查事法电子书.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1131812,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "chashing-通灵指南-pdf",
+      "filename": "通灵指南.pdf",
+      "path": "data/raw/chashing/通灵指南.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 13491752,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-12-c-实用地理技法汇编-地理实用技法汇总-2024夏天-去除水印-pdf",
+      "filename": "12.C-《实用地理技法汇编》《地理实用技法汇总》2024夏天  去除水印.pdf",
+      "path": "data/raw/fengshui/12.C-《实用地理技法汇编》《地理实用技法汇总》2024夏天  去除水印.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 33102728,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-c-罗盘注解与地理断诀-2024年夏天版340页-发出-pdf",
+      "filename": "C-《罗盘注解与地理断诀》2024年夏天版340页--发出.pdf",
+      "path": "data/raw/fengshui/C-《罗盘注解与地理断诀》2024年夏天版340页--发出.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 25132019,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-c-天元五歌-阳宅篇白话注解-pdf",
+      "filename": "C《天元五歌》阳宅篇白话注解.pdf",
+      "path": "data/raw/fengshui/C《天元五歌》阳宅篇白话注解.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 370837,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-c谈住宅风水忌讳坐南向北-pdf",
+      "filename": "C谈住宅风水忌讳坐南向北.pdf",
+      "path": "data/raw/fengshui/C谈住宅风水忌讳坐南向北.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 172388,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-c谈八种风水最好的院子格局-pdf",
+      "filename": "C谈八种风水最好的院子格局.pdf",
+      "path": "data/raw/fengshui/C谈八种风水最好的院子格局.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 196801,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-c风水秘本-中华传统j风水绝学-pdf",
+      "filename": "C风水秘本（中华传统J风水绝学）.pdf",
+      "path": "data/raw/fengshui/C风水秘本（中华传统J风水绝学）.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1134808,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-c风水秘本-中华传统j风水绝学-萌萌家-pdf",
+      "filename": "C风水秘本（中华传统J风水绝学）【萌萌家】.pdf",
+      "path": "data/raw/fengshui/C风水秘本（中华传统J风水绝学）【萌萌家】.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 2593856,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j5-阳宅断官灾-doc",
+      "filename": "J5--阳宅断官灾.doc",
+      "path": "data/raw/fengshui/J5--阳宅断官灾.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 33280,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j基础知识-doc",
+      "filename": "J基础知识.doc",
+      "path": "data/raw/fengshui/J基础知识.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 345600,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j杨晤阳宅风水断病-伤-灾-doc",
+      "filename": "J杨晤阳宅风水断病、伤、灾.doc",
+      "path": "data/raw/fengshui/J杨晤阳宅风水断病、伤、灾.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 30208,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j看阳宅举例-doc",
+      "filename": "J看阳宅举例.doc",
+      "path": "data/raw/fengshui/J看阳宅举例.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 276480,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j阳宅风水断生育-doc",
+      "filename": "J阳宅风水断生育.doc",
+      "path": "data/raw/fengshui/J阳宅风水断生育.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 157184,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水全集c-pdf",
+      "filename": "J风水全集C.pdf",
+      "path": "data/raw/fengshui/J风水全集C.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1264308,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水学-pdf",
+      "filename": "J风水学.pdf",
+      "path": "data/raw/fengshui/J风水学.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 11437880,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水来历及其优势特点-doc",
+      "filename": "J风水来历及其优势特点.doc",
+      "path": "data/raw/fengshui/J风水来历及其优势特点.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 30720,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水案例解析流年断法-doc",
+      "filename": "J风水案例解析流年断法.doc",
+      "path": "data/raw/fengshui/J风水案例解析流年断法.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 27648,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水秘笈-docx",
+      "filename": "J风水秘笈.docx",
+      "path": "data/raw/fengshui/J风水秘笈.docx",
+      "extension": ".docx",
+      "type": "word_openxml",
+      "size_bytes": 1952295,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水精华全解c-萌萌家-pdf",
+      "filename": "J风水精华全解C【萌萌家】.pdf",
+      "path": "data/raw/fengshui/J风水精华全解C【萌萌家】.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 18561643,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水讲义c-上-ppt",
+      "filename": "J风水讲义C（上）.ppt",
+      "path": "data/raw/fengshui/J风水讲义C（上）.ppt",
+      "extension": ".ppt",
+      "type": "unknown",
+      "size_bytes": 1274368,
+      "status": "unsupported"
+    },
+    {
+      "id": "fengshui-j风水讲义c-下-pptx",
+      "filename": "J风水讲义C（下）.pptx",
+      "path": "data/raw/fengshui/J风水讲义C（下）.pptx",
+      "extension": ".pptx",
+      "type": "powerpoint_openxml",
+      "size_bytes": 397760,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水讲义c-中-pptx",
+      "filename": "J风水讲义C（中）.pptx",
+      "path": "data/raw/fengshui/J风水讲义C（中）.pptx",
+      "extension": ".pptx",
+      "type": "powerpoint_openxml",
+      "size_bytes": 662958,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-j风水调整秘笈-doc",
+      "filename": "J风水调整秘笈.doc",
+      "path": "data/raw/fengshui/J风水调整秘笈.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 31744,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-元运-doc",
+      "filename": "元运.doc",
+      "path": "data/raw/fengshui/元运.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 39936,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-口诀电子书-pdf",
+      "filename": "口诀电子书.pdf",
+      "path": "data/raw/fengshui/口诀电子书.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 614672,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-地理宝典之寻龙点穴经典案例图解-pdf",
+      "filename": "地理宝典之寻龙点穴经典案例图解.pdf",
+      "path": "data/raw/fengshui/地理宝典之寻龙点穴经典案例图解.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 121074980,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-文昌风水秘笈-李居明著-pdf",
+      "filename": "文昌风水秘笈 李居明著.pdf",
+      "path": "data/raw/fengshui/文昌风水秘笈 李居明著.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 28933564,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-李居明-风水正偏横财三得意210页-pdf",
+      "filename": "李居明-风水正偏横财三得意210页.pdf",
+      "path": "data/raw/fengshui/李居明-风水正偏横财三得意210页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 20833569,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-李居明-风水爱情事业雨得意207页-pdf",
+      "filename": "李居明-风水爱情事业雨得意207页.pdf",
+      "path": "data/raw/fengshui/李居明-风水爱情事业雨得意207页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 13887827,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-李居明-发达风水-pdf",
+      "filename": "李居明《发达风水》.pdf",
+      "path": "data/raw/fengshui/李居明《发达风水》.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 14686883,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-李居明-大师教你看楼盘-教你选楼5步走-pdf",
+      "filename": "李居明《大师教你看楼盘》教你选楼5步走.pdf",
+      "path": "data/raw/fengshui/李居明《大师教你看楼盘》教你选楼5步走.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 100795183,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-李居明-学风水的第一本书-商业开运-pdf",
+      "filename": "李居明《学风水的第一本书》商业开运.pdf",
+      "path": "data/raw/fengshui/李居明《学风水的第一本书》商业开运.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 25330024,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-李居明三元风水讲义-pdf",
+      "filename": "李居明三元风水讲义.pdf",
+      "path": "data/raw/fengshui/李居明三元风水讲义.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 23134473,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-研习风水技艺要趁早-史上少有老年风水大家-c-pdf",
+      "filename": "研习风水技艺要趁早 史上少有老年风水大家（C）.pdf",
+      "path": "data/raw/fengshui/研习风水技艺要趁早 史上少有老年风水大家（C）.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 199538,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-过路阴阳讲义-pdf",
+      "filename": "过路阴阳讲义.pdf",
+      "path": "data/raw/fengshui/过路阴阳讲义.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 8708693,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-金玉-pdf",
+      "filename": "金玉.pdf",
+      "path": "data/raw/fengshui/金玉.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 82372785,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-阳宅风水断寿命及死期-doc",
+      "filename": "阳宅风水断寿命及死期.doc",
+      "path": "data/raw/fengshui/阳宅风水断寿命及死期.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 33280,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水学习五个素质-c-pdf",
+      "filename": "风水学习五个素质-C.pdf",
+      "path": "data/raw/fengshui/风水学习五个素质-C.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 214990,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水学习的五个境界-c-pdf",
+      "filename": "风水学习的五个境界-C.pdf",
+      "path": "data/raw/fengshui/风水学习的五个境界-C.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 270225,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水宣传-docx",
+      "filename": "风水宣传.docx",
+      "path": "data/raw/fengshui/风水宣传.docx",
+      "extension": ".docx",
+      "type": "word_openxml",
+      "size_bytes": 17179,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水案例-pdf",
+      "filename": "风水案例.pdf",
+      "path": "data/raw/fengshui/风水案例.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 11355477,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水案例子2-doc",
+      "filename": "风水案例子2.doc",
+      "path": "data/raw/fengshui/风水案例子2.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 117248,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水精华-pdf",
+      "filename": "风水精华.pdf",
+      "path": "data/raw/fengshui/风水精华.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 18895373,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水讲义-pdf",
+      "filename": "风水讲义.pdf",
+      "path": "data/raw/fengshui/风水讲义.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 5888277,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "fengshui-风水铁口神断c授徒资料-萌萌家-pdf",
+      "filename": "风水铁口神断C授徒资料【萌萌家】.pdf",
+      "path": "data/raw/fengshui/风水铁口神断C授徒资料【萌萌家】.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 8033805,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-30章卦例-pdf",
+      "filename": "30章卦例.pdf",
+      "path": "data/raw/liuyao/30章卦例.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 191899,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-古筮-摇钱-知识点总结-pdf",
+      "filename": "《古筮、摇钱》知识点总结.pdf",
+      "path": "data/raw/liuyao/《古筮、摇钱》知识点总结.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 453206,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-古筮真诠-总论篇-20220410-终版-doc",
+      "filename": "《古筮真诠》总论篇-20220410-终版.doc",
+      "path": "data/raw/liuyao/《古筮真诠》总论篇-20220410-终版.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 6592531,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-古筮真诠-易理篇-20220410-终版-doc",
+      "filename": "《古筮真诠》易理篇-20220410-终版.doc",
+      "path": "data/raw/liuyao/《古筮真诠》易理篇-20220410-终版.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 6975353,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-2-中国摇钱古卜讲义进阶篇-手机版-165页-pdf",
+      "filename": "【2】中国摇钱古卜讲义进阶篇（手机版）165页.pdf",
+      "path": "data/raw/liuyao/【2】中国摇钱古卜讲义进阶篇（手机版）165页.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 2629336,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-八宫六十四卦-pdf",
+      "filename": "八宫六十四卦.pdf",
+      "path": "data/raw/liuyao/八宫六十四卦.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 287803,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻分类占验技法王虎应-doc",
+      "filename": "六爻分类占验技法王虎应.doc",
+      "path": "data/raw/liuyao/六爻分类占验技法王虎应.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 489472,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻分类预测断语-王虎应-txt",
+      "filename": "六爻分类预测断语（王虎应）.txt",
+      "path": "data/raw/liuyao/六爻分类预测断语（王虎应）.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 22045,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻初级知识-txt",
+      "filename": "六爻初级知识.txt",
+      "path": "data/raw/liuyao/六爻初级知识.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 26568,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻卦象解密王虎应-pdf",
+      "filename": "六爻卦象解密王虎应.pdf",
+      "path": "data/raw/liuyao/六爻卦象解密王虎应.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 12916474,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻总论-pdf",
+      "filename": "六爻总论.pdf",
+      "path": "data/raw/liuyao/六爻总论.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 4310116,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻测病分科详解王虎应中-pdf",
+      "filename": "六爻测病分科详解王虎应中.pdf",
+      "path": "data/raw/liuyao/六爻测病分科详解王虎应中.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 5134250,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻疑惑指迷-王虎应-pdf",
+      "filename": "六爻疑惑指迷（王虎应）.pdf",
+      "path": "data/raw/liuyao/六爻疑惑指迷（王虎应）.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 4995625,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻知识点总结-pdf",
+      "filename": "六爻知识点总结.pdf",
+      "path": "data/raw/liuyao/六爻知识点总结.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 453206,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻装卦断卦手册-md",
+      "filename": "六爻装卦断卦手册.md",
+      "path": "data/raw/liuyao/六爻装卦断卦手册.md",
+      "extension": ".md",
+      "type": "markdown",
+      "size_bytes": 22099,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻趋避初探-王虎应-pdf",
+      "filename": "六爻趋避初探 王虎应.pdf",
+      "path": "data/raw/liuyao/六爻趋避初探 王虎应.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 17094486,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-六爻进阶系列之占此应彼-pdf",
+      "filename": "六爻进阶系列之占此应彼.pdf",
+      "path": "data/raw/liuyao/六爻进阶系列之占此应彼.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 4661238,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-刘虹言-点评王虎应化解密传-pdf",
+      "filename": "刘虹言《点评王虎应化解密传》.pdf",
+      "path": "data/raw/liuyao/刘虹言《点评王虎应化解密传》.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1571608,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-初学六爻预测王虎应1-pdf",
+      "filename": "初学六爻预测王虎应1.pdf",
+      "path": "data/raw/liuyao/初学六爻预测王虎应1.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 7742017,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-卦例集锦-含讲课记录-王虎应1-pdf",
+      "filename": "卦例集锦(含讲课记录)王虎应1.pdf",
+      "path": "data/raw/liuyao/卦例集锦(含讲课记录)王虎应1.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1808539,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-古筮真诠-doc",
+      "filename": "古筮真诠.doc",
+      "path": "data/raw/liuyao/古筮真诠.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 6175744,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-增删卜易评释答疑-王虎应老师-txt",
+      "filename": "增删卜易评释答疑（王虎应老师）.txt",
+      "path": "data/raw/liuyao/增删卜易评释答疑（王虎应老师）.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 105655,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-朱辰彬-第二期摇钱古易函授应用班教材-pdf",
+      "filename": "朱辰彬-第二期摇钱古易函授应用班教材.pdf",
+      "path": "data/raw/liuyao/朱辰彬-第二期摇钱古易函授应用班教材.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 945723,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-朱辰彬-增删卜易-卦评-205例-pdf",
+      "filename": "朱辰彬《增删卜易》卦评_205例.pdf",
+      "path": "data/raw/liuyao/朱辰彬《增删卜易》卦评_205例.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 1235134,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-朱辰彬内部讲座六爻实战古筮真诠实战-728页-pdf",
+      "filename": "朱辰彬内部讲座六爻实战古筮真诠实战（728页）.pdf",
+      "path": "data/raw/liuyao/朱辰彬内部讲座六爻实战古筮真诠实战（728页）.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 4212436,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-朱辰彬弟子班内部资料-pdf",
+      "filename": "朱辰彬弟子班内部资料.pdf",
+      "path": "data/raw/liuyao/朱辰彬弟子班内部资料.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 61202333,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-深海讲义-朱辰彬弟子-docx",
+      "filename": "深海讲义~朱辰彬弟子.docx",
+      "path": "data/raw/liuyao/深海讲义~朱辰彬弟子.docx",
+      "extension": ".docx",
+      "type": "word_openxml",
+      "size_bytes": 148886,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-爻位所代表的各种象-txt",
+      "filename": "爻位所代表的各种象.txt",
+      "path": "data/raw/liuyao/爻位所代表的各种象.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 4846,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-六爻中高级班讲课记录-doc",
+      "filename": "王虎应 六爻中高级班讲课记录.doc",
+      "path": "data/raw/liuyao/王虎应 六爻中高级班讲课记录.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 248737,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-化解物应注意哪些-txt",
+      "filename": "王虎应- 化解物应注意哪些.txt",
+      "path": "data/raw/liuyao/王虎应- 化解物应注意哪些.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 3201,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-六爻指迷-txt",
+      "filename": "王虎应--六爻指迷.txt",
+      "path": "data/raw/liuyao/王虎应--六爻指迷.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 179853,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-六爻的技法与运用-整理-txt",
+      "filename": "王虎应-六爻的技法与运用（整理）.txt",
+      "path": "data/raw/liuyao/王虎应-六爻的技法与运用（整理）.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 35500,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-六爻趋吉化解密传-doc",
+      "filename": "王虎应-六爻趋吉化解密传.doc",
+      "path": "data/raw/liuyao/王虎应-六爻趋吉化解密传.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 345088,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-浅谈六爻太极裂变-doc",
+      "filename": "王虎应-浅谈六爻太极裂变.doc",
+      "path": "data/raw/liuyao/王虎应-浅谈六爻太极裂变.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 288256,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-理象思维篇-txt",
+      "filename": "王虎应-理象思维篇.txt",
+      "path": "data/raw/liuyao/王虎应-理象思维篇.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 20510,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-象断六爻实战详解-pdf",
+      "filename": "王虎应-象断六爻实战详解.pdf",
+      "path": "data/raw/liuyao/王虎应-象断六爻实战详解.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 3945010,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-浅谈六爻股票-doc",
+      "filename": "王虎应——浅谈六爻股票.doc",
+      "path": "data/raw/liuyao/王虎应——浅谈六爻股票.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 27648,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-六爻卦例说真-答疑-txt",
+      "filename": "王虎应《六爻卦例说真》答疑.txt",
+      "path": "data/raw/liuyao/王虎应《六爻卦例说真》答疑.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 30142,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应六爻化解避灾经典资料集-doc",
+      "filename": "王虎应六爻化解避灾经典资料集.doc",
+      "path": "data/raw/liuyao/王虎应六爻化解避灾经典资料集.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 533504,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应六爻十二支解灾-doc",
+      "filename": "王虎应六爻十二支解灾.doc",
+      "path": "data/raw/liuyao/王虎应六爻十二支解灾.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 40960,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应六爻资料集-doc",
+      "filename": "王虎应六爻资料集.doc",
+      "path": "data/raw/liuyao/王虎应六爻资料集.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 156672,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应墓库论-doc",
+      "filename": "王虎应墓库论.doc",
+      "path": "data/raw/liuyao/王虎应墓库论.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 54784,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应增删卜易评释-整理-txt",
+      "filename": "王虎应增删卜易评释（整理）.txt",
+      "path": "data/raw/liuyao/王虎应增删卜易评释（整理）.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 430436,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应断风水-doc",
+      "filename": "王虎应断风水.doc",
+      "path": "data/raw/liuyao/王虎应断风水.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 23552,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应秘论长生十二宫-doc",
+      "filename": "王虎应秘论长生十二宫.doc",
+      "path": "data/raw/liuyao/王虎应秘论长生十二宫.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 26624,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应网络卦例收集-doc",
+      "filename": "王虎应网络卦例收集.doc",
+      "path": "data/raw/liuyao/王虎应网络卦例收集.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 382977,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应老师六爻随笔-txt",
+      "filename": "王虎应老师六爻随笔.txt",
+      "path": "data/raw/liuyao/王虎应老师六爻随笔.txt",
+      "extension": ".txt",
+      "type": "text",
+      "size_bytes": 133682,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应老师问答录-doc",
+      "filename": "王虎应老师问答录.doc",
+      "path": "data/raw/liuyao/王虎应老师问答录.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 312832,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应讲课记录整理版之墓库作用篇-doc",
+      "filename": "王虎应讲课记录整理版之墓库作用篇.doc",
+      "path": "data/raw/liuyao/王虎应讲课记录整理版之墓库作用篇.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 130560,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-王虎应-六爻卦例说真-整理-doc",
+      "filename": "王虎应－六爻卦例说真（整理）.doc",
+      "path": "data/raw/liuyao/王虎应－六爻卦例说真（整理）.doc",
+      "extension": ".doc",
+      "type": "word_legacy",
+      "size_bytes": 247808,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "liuyao-铁口神断-pdf",
+      "filename": "铁口神断.pdf",
+      "path": "data/raw/liuyao/铁口神断.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 8033805,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "mianxiang-lijuming-xiangshu-pdf",
+      "filename": "lijuming-xiangshu.pdf",
+      "path": "data/raw/mianxiang/lijuming-xiangshu.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 29121770,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "mianxiang-mianxiangtujie1-pdf",
+      "filename": "mianxiangtujie1.pdf",
+      "path": "data/raw/mianxiang/mianxiangtujie1.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 15378195,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "mianxiang-mianxiangtujie2-pdf",
+      "filename": "mianxiangtujie2.pdf",
+      "path": "data/raw/mianxiang/mianxiangtujie2.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 20444585,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "mianxiang-mianxiangtujie3-pdf",
+      "filename": "mianxiangtujie3.pdf",
+      "path": "data/raw/mianxiang/mianxiangtujie3.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 15890071,
+      "status": "ready_for_extraction"
+    },
+    {
+      "id": "mianxiang-mianxiangtujie4-pdf",
+      "filename": "mianxiangtujie4.pdf",
+      "path": "data/raw/mianxiang/mianxiangtujie4.pdf",
+      "extension": ".pdf",
+      "type": "pdf",
+      "size_bytes": 11396590,
+      "status": "ready_for_extraction"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.env
+.env.local
+.env.*.local
+node_modules/
+.DS_Store
+data/raw/*
+!data/raw/.gitkeep
+data/runtime/
+data/processed/text/
+data/processed/chunks/
+data/processed/*.json

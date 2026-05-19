@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-04-30T09:53:58.757Z",
+  "scorecard_generated_at": "2026-04-30T09:53:58.757Z",
+  "reviews": [
+    {
+      "id": "startup-dividend",
+      "question": "今年的创业是否能拿到分红",
+      "chosen": "tie",
+      "reason": "没有卦象解析，更像是普通的谈话",
+      "inaccurate": "把装卦和解卦的过程展示出来，可以增强问卦者对卦象解析的信心"
+    },
+    {
+      "id": "residency-points",
+      "question": "今年的积分落户成功的概率大吗",
+      "chosen": "full-library",
+      "reason": "full-library有一句卦象解析，而不是只有一句建议",
+      "inaccurate": "全库检索虽然有一句卦象解析，但还是太简单，需要把装卦、断卦的详细过程展示出来。占卜更多的时候是想提前预知某件事的结果。"
+    },
+    {
+      "id": "office-delay",
+      "question": "我的主业5月份集中办公是否会推迟",
+      "chosen": "full-library",
+      "reason": "有卦象解析过程，更像是一个占卜大师",
+      "inaccurate": "把装卦和解卦的过程展示出来，可以增强问卦者对卦象解析的信心"
+    },
+    {
+      "id": "coach-project",
+      "question": "过两天要聊的“教练式老师”项目是否能成功",
+      "chosen": "tie",
+      "reason": "没有卦象解析，更像是普通的谈话",
+      "inaccurate": "把装卦和解卦的过程展示出来，可以增强问卦者对卦象解析的信心"
+    }
+  ]
+}

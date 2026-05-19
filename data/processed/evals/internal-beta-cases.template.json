@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-05-15T00:00:00.000Z",
+  "purpose": "上线内测样本模板",
+  "cases": [
+    {
+      "id": "sample-career-001",
+      "question": "",
+      "type": "事业",
+      "lines": [],
+      "lead_verdict": "",
+      "first_impression": "",
+      "follow_up_confusions": [],
+      "real_outcome": "",
+      "review_status": "待复盘",
+      "notes": ""
+    }
+  ]
+}
