@@ -38,6 +38,10 @@ test("builds prompt package with messages, context, and schema", () => {
   assert.ok(Array.isArray(prompt.context.handbook_guidance.case_rules));
   assert.ok(prompt.context.handbook_guidance.case_rules.length > 0);
   assert.ok(Array.isArray(prompt.context.handbook_guidance.case_rule_digest));
+  assert.ok(prompt.context.handbook_guidance.timing_progression);
+  assert.match(prompt.context.handbook_guidance.timing_progression.pointMonthRule, /先解锁，再点月/);
+  assert.ok(prompt.context.handbook_guidance.conflict_priority);
+  assert.match(prompt.context.handbook_guidance.conflict_priority.timingOrder, /再按先解锁后点月|再谈时间|最后/);
   assert.equal(prompt.context.liuyao_mounting.preferred_yongshen, "官鬼爻");
   assert.equal(prompt.context.liuyao_mounting.primary.name, "乾为天");
   assert.ok(Array.isArray(prompt.context.liuyao_mounting.primary.rows));
@@ -46,6 +50,8 @@ test("builds prompt package with messages, context, and schema", () => {
   assert.match(prompt.context.structured_judgment.tendency.level, /偏有利|偏受阻|拉扯中/);
   assert.ok(Array.isArray(prompt.context.structured_judgment.constraints));
   assert.ok(prompt.context.structured_judgment.case_signals);
+  assert.ok(prompt.context.structured_judgment.conflict_priority);
+  assert.ok(prompt.context.structured_judgment.timing_progression);
   assert.match(prompt.context.structured_judgment.case_signals.summary, /类似卦例|经验/);
   assert.ok(prompt.context.structured_judgment.case_rule_signals);
   assert.ok(prompt.expected_schema.action_experiment);
@@ -60,6 +66,8 @@ test("builds prompt package with messages, context, and schema", () => {
   assert.match(prompt.messages[1].content, /不能只是“先看清局面”“先补信息”/);
   assert.match(prompt.messages[1].content, /不能只说“先验证、先确认、先观察”/);
   assert.match(prompt.messages[1].content, /如果提供了 handbook_guidance，请把它当作断卦顺序提示/);
+  assert.match(prompt.messages[1].content, /handbook_guidance\.timing_progression/);
+  assert.match(prompt.messages[1].content, /handbook_guidance\.conflict_priority/);
   assert.match(prompt.messages[1].content, /knowledge_cards/);
   assert.match(prompt.messages[1].content, /learned_from_cases/);
   assert.match(prompt.messages[1].content, /knowledge_focus_order/);
@@ -73,12 +81,16 @@ test("builds prompt package with messages, context, and schema", () => {
   assert.match(prompt.messages[1].content, /如果提供了 liuyao_mounting，请把它当作已经装好的卦/);
   assert.match(prompt.messages[1].content, /如果提供了 mounting_judgment，请把它当作已经整理好的断卦判断骨架/);
   assert.match(prompt.messages[1].content, /如果提供了 structured_judgment，请把它当作结构化判断结果/);
+  assert.match(prompt.messages[1].content, /structured_judgment\.conflict_priority/);
+  assert.match(prompt.messages[1].content, /structured_judgment\.timing_progression/);
   assert.match(prompt.messages[1].content, /chosenLabel、month_build、day_pillar、xunkong/);
   assert.match(prompt.messages[1].content, /不要出现“本卦、变卦、动爻、爻辞、卦象/);
   assert.match(prompt.messages[1].content, /coaching_questions 请写成 3 个继续思考的问题/);
   assert.match(prompt.messages[2].content, /不要一上来复述主卦、变卦、动爻或爻辞/);
   assert.match(prompt.messages[2].content, /source_basis 不要只列标题/);
   assert.match(prompt.messages[2].content, /preferred_yongshen、strength_checks 和 scenario_focus/);
+  assert.match(prompt.messages[2].content, /handbook_guidance\.timing_progression/);
+  assert.match(prompt.messages[2].content, /handbook_guidance\.conflict_priority/);
   assert.match(prompt.messages[2].content, /knowledge_cards/);
   assert.match(prompt.messages[2].content, /learned_from_cases/);
   assert.match(prompt.messages[2].content, /knowledge_focus_order/);
@@ -90,6 +102,8 @@ test("builds prompt package with messages, context, and schema", () => {
   assert.match(prompt.messages[2].content, /用神落点、世应位置、月建\/日辰\/旬空/);
   assert.match(prompt.messages[2].content, /如果提供了 mounting_judgment/);
   assert.match(prompt.messages[2].content, /如果提供了 structured_judgment/);
+  assert.match(prompt.messages[2].content, /structured_judgment\.conflict_priority/);
+  assert.match(prompt.messages[2].content, /structured_judgment\.timing_progression/);
 });
 
 test("marks high risk prompt context", () => {

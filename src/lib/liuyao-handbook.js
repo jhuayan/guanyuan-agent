@@ -1,4 +1,10 @@
-import { LIUYAO_HANDBOOK_RULES, findPreferredYongshen } from "../data/liuyao-handbook-rules.js";
+import {
+  LIUYAO_HANDBOOK_RULES,
+  findConflictPriorityFocus,
+  findPreferredYongshen,
+  findStageProgressionFocus,
+  findTimingPriorityFocus,
+} from "../data/liuyao-handbook-rules.js";
 import { detectKnowledgeDomains, orderDomains, selectKnowledgeCards, summarizeKnowledgeCards } from "../data/liuyao-knowledge-cards.js";
 import { deriveCaseRules, selectCaseIndex, summarizeCaseIndex, summarizeCaseRules } from "../data/liuyao-case-index.js";
 
@@ -13,6 +19,9 @@ export function buildHandbookGuidance({ question = "", type = "", lines = [] } =
   const caseDigest = summarizeCaseIndex(caseIndex);
   const caseRules = deriveCaseRules({ question, type });
   const caseRuleDigest = summarizeCaseRules(caseRules);
+  const stageProgression = findStageProgressionFocus(`${question || ""} ${type || ""}`);
+  const timingProgression = findTimingPriorityFocus(`${question || ""} ${type || ""}`);
+  const conflictPriority = findConflictPriorityFocus(`${question || ""} ${type || ""}`);
 
   return {
     preferred_yongshen: preferredYongshen,
@@ -49,6 +58,9 @@ export function buildHandbookGuidance({ question = "", type = "", lines = [] } =
     case_digest: caseDigest,
     case_rules: caseRules,
     case_rule_digest: caseRuleDigest,
+    timing_progression: timingProgression,
+    stage_progression: stageProgression,
+    conflict_priority: conflictPriority,
     scenario_focus: scenario,
     line_count: Array.isArray(lines) ? lines.length : 0,
   };

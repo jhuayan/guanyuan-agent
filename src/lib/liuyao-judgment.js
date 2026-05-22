@@ -1,4 +1,5 @@
 import { deriveCaseRules, selectCaseIndex } from "../data/liuyao-case-index.js";
+import { findConflictPriorityFocus, findStageProgressionFocus, findTimingPriorityFocus } from "../data/liuyao-handbook-rules.js";
 import { branchPairRelation } from "./liuyao-mounting.js";
 
 export function buildStructuredJudgment({ mounting, question = "", type = "" } = {}) {
@@ -89,6 +90,45 @@ export function buildStructuredJudgment({ mounting, question = "", type = "" } =
     hiddenYongshenRow,
     movingRows,
   });
+  const stageProgression = buildStageProgression({
+    question,
+    type,
+    chosenRow,
+    hiddenYongshenRow,
+    movingLines,
+    caseRuleSignals,
+    supports,
+    constraints,
+  });
+  supports.push(...stageProgression.supports);
+  constraints.push(...stageProgression.constraints);
+  score += stageProgression.score;
+  const timingProgression = buildTimingProgression({
+    question,
+    type,
+    mounting,
+    chosenRow,
+    hiddenYongshenRow,
+    movingRows,
+  });
+  supports.push(...timingProgression.supports);
+  constraints.push(...timingProgression.constraints);
+  score += timingProgression.score;
+  const conflictPriority = buildConflictPriority({
+    question,
+    type,
+    chosenRow,
+    hiddenYongshenRow,
+    shiRow,
+    yingRow,
+    movingLines,
+    pairSignals,
+    stageProgression,
+    timingProgression,
+  });
+  supports.push(...conflictPriority.supports);
+  constraints.push(...conflictPriority.constraints);
+  score += conflictPriority.score;
   supports.push(...caseRuleSignals.supports);
   constraints.push(...caseRuleSignals.constraints);
   score += caseRuleSignals.score;
@@ -140,9 +180,256 @@ export function buildStructuredJudgment({ mounting, question = "", type = "" } =
       shiYingPair: pairSignals.shiYingPair,
       yongshenPair: pairSignals.yongshenPair,
     },
+    conflictPriority,
+    timingProgression,
+    stageProgression,
     caseSignals,
     caseRuleSignals,
     tendency,
+  };
+}
+
+function buildConflictPriority({
+  question = "",
+  type = "",
+  chosenRow = null,
+  hiddenYongshenRow = null,
+  shiRow = null,
+  yingRow = null,
+  movingLines = null,
+  pairSignals = null,
+  stageProgression = null,
+  timingProgression = null,
+} = {}) {
+  const focus = findConflictPriorityFocus(`${question || ""} ${type || ""}`);
+  const row = chosenRow || hiddenYongshenRow;
+  const gates = [];
+  if (!chosenRow && hiddenYongshenRow) gates.push("用神仍伏");
+  if (row?.isXunkong) gates.push("旬空未出");
+  if (row?.monthBroken) gates.push("月破未复");
+  if (row?.dayBroken) gates.push("日破未解");
+  if ((pairSignals?.summary || "").includes("飞神")) gates.push("飞神压伏");
+
+  const dominantAxis =
+    movingLines?.dominantTarget === "yongshen"
+      ? "先看碰用神的主导动线"
+      : movingLines?.dominantTarget === "shi"
+        ? "先看直压自己这一侧的主导动线"
+        : movingLines?.dominantTarget === "ying"
+          ? "先看从对面/流程端起的主导动线"
+          : movingLines?.dominantLabel
+            ? `先看 ${movingLines.dominantLabel} 这条主导动线`
+            : "先回用神主链，再分主导动线";
+
+  const stageAxis = stageProgression?.currentState || "节点与落地仍在拉扯";
+  const timingAxis = timingProgression?.currentLocks?.length
+    ? `应期还要先${timingProgression.currentLocks.join("、再")}，最后再看点月。`
+    : timingProgression?.summary || "应期要放到资格层、主导层和阶段层都理顺后再谈。";
+
+  const supports = [];
+  const constraints = [];
+  let score = 0;
+
+  if (gates.length) {
+    constraints.push(`总裁决规则提示：当前先别急着谈最后结果，得先处理${gates.join("、")}这些资格层卡点。`);
+    score -= 1;
+  } else {
+    supports.push("总裁决规则提示：资格层眼下不算最硬的卡点，可以先顺着主导线和阶段层往下断。");
+  }
+
+  if (movingLines?.dominantSignal === "回头克") {
+    constraints.push("总裁决规则提示：主导线自带回头克时，先按先起后挫裁，不让眼前动静抢掉总判断。");
+    score -= 1;
+  } else if (movingLines?.dominantSignal === "回头生") {
+    supports.push("总裁决规则提示：主导线带回头生时，先看节点后能不能继续坐实，不急着把第一步当终局。");
+    score += 1;
+  }
+
+  if (stageProgression?.currentState === "已进正式节点，待最终落地") {
+    supports.push("总裁决规则提示：这卦更像已经过了“能不能谈”的门槛，下一层重点是看能不能真正落地。");
+    score += 1;
+  } else if (stageProgression?.currentState === "尚停在口头或阶段推进前") {
+    constraints.push("总裁决规则提示：这卦当前更该先分有没有进节点，不宜抢着断最后成败。");
+    score -= 1;
+  }
+
+  const summary = gates.length
+    ? `总裁决顺序：先处理${gates.join("、")}这些资格层卡点，再按“${dominantAxis} -> ${stageAxis} -> ${timingAxis}”往下断。`
+    : `总裁决顺序：先顺“${dominantAxis}”，再分“${stageAxis}”，最后再看应期。${timingAxis}`;
+
+  return {
+    domain: focus.domain,
+    gates,
+    dominantAxis,
+    stageAxis,
+    timingAxis,
+    summary,
+    coreAxis: focus.coreAxis,
+    stageRule: focus.stageAxis,
+    dominantOrder: focus.dominantOrder,
+    supports,
+    constraints,
+    score,
+  };
+}
+
+function buildTimingProgression({
+  question = "",
+  type = "",
+  mounting = null,
+  chosenRow = null,
+  hiddenYongshenRow = null,
+  movingRows = [],
+} = {}) {
+  const q = `${question || ""} ${type || ""}`;
+  const asksTiming = /几月|几月份|什么时候|何时|多久|应期|获批|审批|批复|落地|归期/u.test(q);
+  const focus = findTimingPriorityFocus(q);
+  const row = chosenRow || hiddenYongshenRow;
+  const primaryRows = mounting?.primary?.rows || [];
+  const hiddenBlocked = primaryRows.some((item) => item.hiddenSpiritRelation === "飞来克伏");
+  const locks = [];
+  if (hiddenBlocked) locks.push("冲开飞神");
+  if (!chosenRow && hiddenYongshenRow) locks.push("伏神透出");
+  if (row?.monthBroken) locks.push("出月");
+  if (row?.isXunkong) locks.push("出空");
+
+  const keyMove = pickTimingPriorityMove({
+    movingRows,
+    chosenRow,
+    hiddenCandidate: hiddenYongshenRow,
+    shiRow: primaryRows.find((item) => item.isShi) || null,
+    yingRow: primaryRows.find((item) => item.isYing) || null,
+  });
+  const pointMonthState = keyMove
+    ? keyMove.transformEffect === "回头生"
+      ? "点月更像节点后继续坐实时点"
+      : keyMove.transformEffect === "回头克"
+        ? "点月更像先起波动、后面反复"
+        : "点月可作主时点参考"
+    : "暂无独立点月主线";
+
+  const summary = locks.length
+    ? `应期判断：先分「${focus.formalStage}」和「${focus.finalStage}」，眼前要先${locks.join("、再")}，最后再看点月。`
+    : `应期判断：先分「${focus.formalStage}」和「${focus.finalStage}」，当前可先把动线点出的时点当参考，但仍要防把节点月直接听成最终落地月。`;
+
+  const supports = [];
+  const constraints = [];
+  let score = 0;
+
+  if (asksTiming) {
+    constraints.push(`手册规则提示：${focus.stageRule}`);
+    constraints.push(`手册规则提示：${focus.pointMonthRule}`);
+    if (locks.length) {
+      constraints.push(`手册规则提示：这次应期要先${locks.join("、再")}，最后再看点月。`);
+      score -= 1;
+    } else {
+      supports.push(`手册规则提示：当前硬信号不算冲突，点月可以先作参考，但仍要分清正式节点和最终落地。`);
+    }
+    if (movingRows.length >= 2) {
+      constraints.push(`手册规则提示：${focus.multiMoveRule}`);
+    }
+    if (keyMove && keyMove.transformEffect === "回头生") {
+      supports.push("手册规则提示：关键动线若带回头生，多主节点后还能继续坐实。");
+      score += 1;
+    }
+    if (keyMove && keyMove.transformEffect === "回头克") {
+      constraints.push("手册规则提示：关键动线若带回头克，多主先有时间点、后面又反复，不把该月直接认成最终月。");
+      score -= 1;
+    }
+  }
+
+  return {
+    domain: focus.domain,
+    formalStage: focus.formalStage,
+    finalStage: focus.finalStage,
+    hardSignals: focus.hardSignals,
+    unlockOrder: focus.unlockOrder,
+    currentLocks: locks,
+    pointMonthState,
+    summary: asksTiming ? summary : "",
+    supports,
+    constraints,
+    score: asksTiming ? score : 0,
+  };
+}
+
+function buildStageProgression({
+  question = "",
+  type = "",
+  chosenRow = null,
+  hiddenYongshenRow = null,
+  movingLines = null,
+  caseRuleSignals = null,
+  supports = [],
+  constraints = [],
+} = {}) {
+  const focus = findStageProgressionFocus(`${question || ""} ${type || ""}`);
+  const row = chosenRow || hiddenYongshenRow;
+  if (!focus || focus.domain === "general" && !question && !type) {
+    return {
+      domain: focus?.domain || "general",
+      formalStage: focus?.formalStage || "正式节点被坐实",
+      finalStage: focus?.finalStage || "最后结果真正落地",
+      currentState: "",
+      summary: "",
+      supports: [],
+      constraints: [],
+      score: 0,
+    };
+  }
+
+  const hardLocks = [];
+  if (!chosenRow && hiddenYongshenRow) hardLocks.push("用神仍伏");
+  if (row?.isXunkong) hardLocks.push("旬空未出");
+  if (row?.monthBroken) hardLocks.push("月破未复");
+  if (row?.dayBroken) hardLocks.push("日破未解");
+  if (movingLines?.dominantSignal === "回头克") hardLocks.push("主导线回头克");
+
+  const continuingSignals = [];
+  if (movingLines?.dominantSignal === "回头生") continuingSignals.push("主导线回头生");
+  if (Array.isArray(supports) && supports.some((item) => /用神生世|应生世|承接机会/.test(item))) {
+    continuingSignals.push("承接链条仍在");
+  }
+  if (Array.isArray(caseRuleSignals?.supports) && caseRuleSignals.supports.some((item) => /继续坐实|最终落地/.test(item))) {
+    continuingSignals.push("案例规则也偏向继续坐实");
+  }
+
+  let currentState = "";
+  let summary = "";
+  let score = 0;
+  const stageSupports = [];
+  const stageConstraints = [];
+
+  if (hardLocks.length >= 2) {
+    currentState = "尚停在口头或阶段推进前";
+    summary = `阶段判断：这件事眼下更像还停在口头松动或阶段推进前，离「${focus.formalStage}」还有锁没解开。`;
+    stageConstraints.push(`阶段规则提示：${hardLocks.join("、")}时，多主事情还没真正走进「${focus.formalStage}」。`);
+    score -= 2;
+  } else if (hardLocks.length === 1) {
+    currentState = "已见节点前信号，但未进正式节点";
+    summary = `阶段判断：这件事眼下已见推进信号，但更像还没真正走进「${focus.formalStage}」，先别把这一步当成最后成局。`;
+    stageConstraints.push(`阶段规则提示：当前仍有「${hardLocks[0]}」这层卡点，常主先有推进，不等于正式节点已坐实。`);
+    score -= 1;
+  } else if (continuingSignals.length >= 1) {
+    currentState = "已进正式节点，待最终落地";
+    summary = `阶段判断：这件事更像已经走进「${focus.formalStage}」，但还要继续看会不会真正走到「${focus.finalStage}」。`;
+    stageSupports.push(`阶段规则提示：${continuingSignals.join("、")}时，多主事情先走进正式节点，再看后续能不能继续坐实。`);
+    score += 1;
+  } else {
+    currentState = "节点与落地仍在拉扯";
+    summary = `阶段判断：这件事眼下更像在「${focus.formalStage}」和「${focus.finalStage}」之间拉扯，不能把眼前热度直接听成最后结果。`;
+    stageConstraints.push("阶段规则提示：先分清是口头松动、正式节点，还是最终落地，不要把中间层直接当成最后结果。");
+  }
+
+  return {
+    domain: focus.domain,
+    formalStage: focus.formalStage,
+    finalStage: focus.finalStage,
+    currentState,
+    summary,
+    supports: stageSupports,
+    constraints: stageConstraints,
+    score,
   };
 }
 
@@ -691,6 +978,19 @@ function buildMovingLineFocus({ movingRows = [], chosenRow = null, hiddenYongshe
   };
 }
 
+function pickTimingPriorityMove({ movingRows = [], chosenRow = null, hiddenCandidate = null, shiRow = null, yingRow = null } = {}) {
+  if (!movingRows.length) return null;
+  const visibleYongshen = chosenRow || hiddenCandidate;
+  const matches = [
+    visibleYongshen ? movingRows.find((row) => formatRowLabel(row) === formatRowLabel(visibleYongshen)) : null,
+    shiRow ? movingRows.find((row) => formatRowLabel(row) === formatRowLabel(shiRow)) : null,
+    yingRow ? movingRows.find((row) => formatRowLabel(row) === formatRowLabel(yingRow)) : null,
+  ].filter(Boolean);
+
+  if (matches.length) return matches[0];
+  return movingRows[0];
+}
+
 function pickPrimaryMovingRow({ movingRows = [], chosenRow = null, hiddenYongshenRow = null, shiRow = null, yingRow = null } = {}) {
   if (!movingRows.length) return null;
   const visibleYongshen = chosenRow || hiddenYongshenRow;
@@ -904,7 +1204,7 @@ function prioritizeJudgmentTexts(items, { priorityTexts = [], secondaryTexts = [
       text,
       index,
       rank:
-        prioritySet.has(text) || /^案例规则提示[:：]/u.test(text)
+        prioritySet.has(text) || /^(案例规则提示|总裁决规则提示)[:：]/u.test(text)
           ? 0
           : secondaryTexts.some((hint) => hint && text.includes(hint))
             ? 1

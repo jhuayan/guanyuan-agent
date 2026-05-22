@@ -26,6 +26,16 @@ test("builds handbook guidance with knowledge domains and cards", () => {
   assert.ok(Array.isArray(guidance.case_rules));
   assert.ok(guidance.case_rules.some((rule) => rule.domain === "career"));
   assert.ok(Array.isArray(guidance.case_rule_digest));
+  assert.equal(guidance.timing_progression.domain, "project");
+  assert.deepEqual(guidance.timing_progression.hardSignals, ["出空", "出月", "冲开飞神", "伏神透出", "冲墓"]);
+  assert.match(guidance.timing_progression.pointMonthRule, /先解锁，再点月/);
+  assert.equal(guidance.conflict_priority.domain, "project");
+  assert.match(guidance.conflict_priority.coreAxis, /用神主链|承接条件|主导线/);
+  assert.equal(guidance.conflict_priority.rules.length > 0, true);
+  assert.equal(guidance.stage_progression.domain, "project");
+  assert.match(guidance.stage_progression.formalStage, /明确分工|继续承接/);
+  assert.match(guidance.stage_progression.finalStage, /真正落地成局/);
+  assert.equal(guidance.stage_progression.rules.length > 0, true);
 });
 
 test("builds handbook guidance for non-business domains too", () => {
@@ -41,4 +51,10 @@ test("builds handbook guidance for non-business domains too", () => {
   assert.ok(guidance.knowledge_cards.some((card) => card.learned_from_cases === true));
   assert.ok(guidance.case_index.some((entry) => entry.domains.includes("travel")));
   assert.ok(guidance.case_rules.some((rule) => rule.domain === "travel"));
+  assert.equal(guidance.timing_progression.domain, "travel");
+  assert.match(guidance.timing_progression.formalStage, /时间|方向|承接安排/);
+  assert.equal(guidance.conflict_priority.domain, "travel");
+  assert.match(guidance.conflict_priority.stageAxis, /时间|方向|安排/);
+  assert.equal(guidance.stage_progression.domain, "travel");
+  assert.match(guidance.stage_progression.formalStage, /时间|方向|承接安排/);
 });

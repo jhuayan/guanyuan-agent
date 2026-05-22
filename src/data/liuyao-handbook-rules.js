@@ -182,6 +182,29 @@ export const LIUYAO_HANDBOOK_RULES = {
     "独发卦 -> 看动爻地支时间",
     "独静卦 -> 看独静爻地支时间",
   ],
+  timingPriorityLadder: [
+    "先分这次要断的是“进入正式节点”还是“最终落地”，两者不可混成同一个月份。",
+    "应期先看硬信号：出空、出月、冲开飞神、伏神透出、冲墓；硬信号不到位时，不把点月直接当最终月份。",
+    "若同时见飞神压伏、伏神不现、月破、旬空，优先级依次多作：先冲开飞神，再等伏神透出，再看出月、出空，最后才看点月。",
+    "独发动爻点期时，若又见回头生，多作节点后继续坐实时点；若见回头克，多作先起波动、后面反复，不直接当最终落地月。",
+    "多动爻并见时，不把几条动线平均当时间点；先看谁碰到用神、世爻、应爻，谁更像主时点，其余多作过程波动。",
+    "只有点月、没有解锁与坐实信号时，只能先报“有转机或有节点”，不能硬报“最后结果就在某月”。",
+  ],
+  conflictPriorityLadder: [
+    "多信号打架时，先分有没有资格谈结果：用神不现、伏神未透、飞神压伏、旬空未出、月破未复、日破未解，这些锁未解前，不把眼前松动直接当结果。",
+    "资格层未过时，先回用神主链：先看用神与元神、忌神、仇神，再看世应、动爻，不拿热闹信号压过主链。",
+    "资格层过后，再分谁在主导：先看碰到用神的动线，其次看直压世爻、直起于应爻的动线，其余多作背景波动。",
+    "主导线定出后，再分这次是在报口头松动、阶段推进、正式节点，还是最终落地，不把节点月、松口、受理、安排直接并成最后成局。",
+    "只有资格层、主导层、阶段层都理顺后，才看应期；应期仍按先解锁、后点月处理，不能让时间点反过来抢结果判断。",
+    "若主导线带回头克、兄弟阻隔、世应不承，即便世应用神看似可谈，也先按先起后挫、防中途反复来裁。",
+  ],
+  stageProgression: [
+    "先分口头松动、阶段推进、正式节点、最终落地，不把其中任何一层混成最后结果。",
+    "用神空破、伏藏、被飞神压住时，多主事情仍停在口头或阶段性推进，尚未真正进节点。",
+    "父母文书、流程承接、明确分工、稳定安排先被坐实，多主事情先走进正式节点，不等于结果已经落地。",
+    "动化回头生、元神接续、世应用神同向，多主节点之后还能继续坐实；动化回头克、兄弟阻隔、世应不承，多主进节点后又反复。",
+    "断结果时要把“先有节点”与“最后落地”分开报，不可把松口、受理、拍板、安排直接当成最终成局。",
+  ],
 };
 
 export function findPreferredYongshen(topic = "") {
@@ -202,5 +225,206 @@ export function summarizeHandbookRuleSignals() {
     yongshenTopics: LIUYAO_HANDBOOK_RULES.yongshenByTopic.length,
     scenarioTopics: LIUYAO_HANDBOOK_RULES.scenarioRules.length,
     timingRules: LIUYAO_HANDBOOK_RULES.responseTiming.length,
+    timingPriorityRules: LIUYAO_HANDBOOK_RULES.timingPriorityLadder.length,
+    conflictPriorityRules: LIUYAO_HANDBOOK_RULES.conflictPriorityLadder.length,
+    stageRules: LIUYAO_HANDBOOK_RULES.stageProgression.length,
+  };
+}
+
+export function findTimingPriorityFocus(topic = "") {
+  const text = String(topic || "");
+  const base = {
+    hardSignals: ["出空", "出月", "冲开飞神", "伏神透出", "冲墓"],
+    unlockOrder: ["冲开飞神", "伏神透出", "出月", "出空", "最后再看点月"],
+    pointMonthRule: "先解锁，再点月；未解锁前，点月多只是转机或节点，不轻认成最终月份。",
+    multiMoveRule: "多动爻先分主时点与背景波动，碰到用神、世应者优先。",
+    stageRule: "先分进入正式节点还是最终落地，不把两个阶段并成一个月份。",
+  };
+
+  if (/审批|获批|批复|落户|申报|合同|证书|文书|考试/u.test(text)) {
+    return {
+      domain: "approval",
+      formalStage: "进入正式审核、受理编号或文书流程坐实",
+      finalStage: "最后批复真正下来",
+      ...base,
+    };
+  }
+  if (/财|分红|回款|收入|买卖|奖金|投资/u.test(text)) {
+    return {
+      domain: "wealth",
+      formalStage: "进入书面口径、拍板或兑现流程节点",
+      finalStage: "真正兑现落袋",
+      ...base,
+    };
+  }
+  if (/项目|合作|谈判|签约|老师|教练式|客户|工作|换工作|跳槽|岗位/u.test(text)) {
+    return {
+      domain: "project",
+      formalStage: "进入明确分工、继续承接或岗位流程节点",
+      finalStage: "真正落地成局",
+      ...base,
+    };
+  }
+  if (/感情|关系|对象|婚|复合|伴侣/u.test(text)) {
+    return {
+      domain: "relationship",
+      formalStage: "进入明确安排、稳定态度或现实承接节点",
+      finalStage: "真正稳住关系",
+      ...base,
+    };
+  }
+  if (/病|健康|治疗|身体|手术|用药/u.test(text)) {
+    return {
+      domain: "health",
+      formalStage: "进入方案、检查或治疗执行节点",
+      finalStage: "身体反应真正见效并稳定",
+      ...base,
+    };
+  }
+  if (/出行|归期|行程|搬迁|搬家|调动|城市|去哪|方向/u.test(text)) {
+    return {
+      domain: "travel",
+      formalStage: "进入时间、方向或承接安排节点",
+      finalStage: "真正动身或真正落位",
+      ...base,
+    };
+  }
+  return {
+    domain: "general",
+    formalStage: "进入正式节点",
+    finalStage: "最后结果真正落地",
+    ...base,
+  };
+}
+
+export function findStageProgressionFocus(topic = "") {
+  const text = String(topic || "");
+  if (/审批|获批|批复|落户|申报|合同|证书|文书|考试/u.test(text)) {
+    return {
+      domain: "approval",
+      formalStage: "正式审核、受理编号或文书流程坐实",
+      finalStage: "最后批复真正下来",
+      rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+    };
+  }
+  if (/财|分红|回款|收入|买卖|奖金|投资/u.test(text)) {
+    return {
+      domain: "wealth",
+      formalStage: "书面口径、拍板节点或兑现流程坐实",
+      finalStage: "真正兑现落袋",
+      rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+    };
+  }
+  if (/项目|合作|谈判|签约|老师|教练式|客户|工作|换工作|跳槽|岗位/u.test(text)) {
+    return {
+      domain: "project",
+      formalStage: "明确分工、继续承接或岗位流程坐实",
+      finalStage: "真正落地成局",
+      rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+    };
+  }
+  if (/感情|关系|对象|婚|复合|伴侣/u.test(text)) {
+    return {
+      domain: "relationship",
+      formalStage: "明确安排、稳定态度或现实承接坐实",
+      finalStage: "真正稳住关系",
+      rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+    };
+  }
+  if (/病|健康|治疗|身体|手术|用药/u.test(text)) {
+    return {
+      domain: "health",
+      formalStage: "方案、检查或治疗执行坐实",
+      finalStage: "身体反应真正见效并稳定",
+      rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+    };
+  }
+  if (/出行|归期|行程|搬迁|搬家|调动|城市|去哪|方向/u.test(text)) {
+    return {
+      domain: "travel",
+      formalStage: "时间、方向或承接安排坐实",
+      finalStage: "真正动身或真正落位",
+      rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+    };
+  }
+  return {
+    domain: "general",
+    formalStage: "正式节点被坐实",
+    finalStage: "最后结果真正落地",
+    rules: LIUYAO_HANDBOOK_RULES.stageProgression.slice(),
+  };
+}
+
+export function findConflictPriorityFocus(topic = "") {
+  const text = String(topic || "");
+  const base = {
+    gates: [
+      "用神不现/伏神未透",
+      "飞神压伏",
+      "旬空未出",
+      "月破未复",
+      "日破未解",
+    ],
+    dominantOrder: [
+      "先看碰用神的动线",
+      "再看直压世爻的动线",
+      "再看从应爻/流程端起的动线",
+      "最后再看背景波动",
+    ],
+    stageOrder: [
+      "先分口头松动",
+      "再分阶段推进",
+      "再分正式节点",
+      "最后分最终落地",
+    ],
+    timingOrder: "资格层、主导层、阶段层都理顺后，再按先解锁后点月判断应期。",
+    rules: LIUYAO_HANDBOOK_RULES.conflictPriorityLadder.slice(),
+  };
+
+  if (/审批|获批|批复|落户|申报|合同|证书|文书|考试/u.test(text)) {
+    return {
+      domain: "approval",
+      coreAxis: "先看父母文书与用神主链能不能站住，再看流程端是否继续承接。",
+      stageAxis: "先分受理/正式审核，再分最后批复。",
+      ...base,
+    };
+  }
+  if (/财|分红|回款|收入|买卖|奖金|投资/u.test(text)) {
+    return {
+      domain: "wealth",
+      coreAxis: "先看财爻主链和兑现条件，再看拍板口径能不能继续坐实。",
+      stageAxis: "先分书面口径/拍板节点，再分真正兑现落袋。",
+      ...base,
+    };
+  }
+  if (/项目|合作|谈判|签约|老师|教练式|客户|工作|换工作|跳槽|岗位/u.test(text)) {
+    return {
+      domain: "project",
+      coreAxis: "先看用神主链和承接条件，再看谁在主导结果线，谁只是过程波动。",
+      stageAxis: "先分明确分工/继续承接，再分真正落地成局。",
+      ...base,
+    };
+  }
+  if (/感情|关系|对象|婚|复合|伴侣/u.test(text)) {
+    return {
+      domain: "relationship",
+      coreAxis: "先看世应用神能不能坐实，再分对方松口、现实安排和真正稳住关系。",
+      stageAxis: "先分态度松动/明确安排，再分真正稳住。",
+      ...base,
+    };
+  }
+  if (/出行|归期|行程|搬迁|搬家|调动|城市|去哪|方向/u.test(text)) {
+    return {
+      domain: "travel",
+      coreAxis: "先看时间、方向和承接安排这条主链，再分谁在主导推进或拖延。",
+      stageAxis: "先分时间/方向安排，再分真正动身或真正落位。",
+      ...base,
+    };
+  }
+  return {
+    domain: "general",
+    coreAxis: "先回用神主链，再分主导线和背景波动。",
+    stageAxis: "先分阶段推进，再分最终落地。",
+    ...base,
   };
 }

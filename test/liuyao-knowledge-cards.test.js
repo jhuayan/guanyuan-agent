@@ -68,6 +68,28 @@ test("promotes stable case-derived rules into regular knowledge cards", () => {
   );
 });
 
+test("promotes formal-node versus final-landing case rules into regular knowledge cards", () => {
+  const approvalCards = selectKnowledgeCards({
+    question: "这个落户现在已经进审核了，但最后批复还差什么？",
+    type: "审批",
+    limit: 10,
+  });
+  const wealthCards = selectKnowledgeCards({
+    question: "分红现在已经拍板了，但什么时候才算真正兑现？",
+    type: "财务",
+    limit: 10,
+  });
+  const projectCards = selectKnowledgeCards({
+    question: "合作已经谈到明确分工了，后面能不能真正落地？",
+    type: "事业",
+    limit: 10,
+  });
+
+  assert.ok(approvalCards.some((card) => card.id === "case-rule-approval-formal-node-not-final-approval"));
+  assert.ok(wealthCards.some((card) => card.id === "case-rule-wealth-formal-node-not-final-payout"));
+  assert.ok(projectCards.some((card) => card.id === "case-rule-project-node-not-final-landing"));
+});
+
 test("promotes foundational case-derived rules into regular knowledge cards", () => {
   const cards = selectKnowledgeCards({
     question: "这个卦是不是装错了？用神不现、月破、旬空这些到底该怎么先后看？",

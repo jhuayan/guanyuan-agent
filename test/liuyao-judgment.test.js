@@ -205,3 +205,80 @@ test("marks when dominant moving line directly touches yongshen", () => {
   assert.equal(judgment.movingLines.dominantTarget, "yongshen");
   assert.match(judgment.movingLines.summary, /直接碰到用神/);
 });
+
+test("promotes stage progression into structured judgment for settlement-heavy questions", () => {
+  const mounting = buildLiuyaoMounting({
+    question: "今年落户能成吗？",
+    type: "审批",
+    lines: [9, 7, 8, 7, 7, 6],
+    createdAt: "2026-05-02T10:00:00+08:00",
+  });
+
+  const judgment = buildStructuredJudgment({
+    mounting,
+    question: "今年落户能成吗？",
+    type: "审批",
+  });
+
+  assert.equal(judgment.stageProgression.domain, "approval");
+  assert.match(judgment.stageProgression.formalStage, /正式审核|受理编号|文书流程/);
+  assert.match(judgment.stageProgression.finalStage, /最后批复/);
+  assert.match(judgment.stageProgression.summary, /阶段判断/);
+  assert.ok(
+    judgment.stageProgression.currentState === "尚停在口头或阶段推进前"
+    || judgment.stageProgression.currentState === "已见节点前信号，但未进正式节点"
+    || judgment.stageProgression.currentState === "已进正式节点，待最终落地"
+    || judgment.stageProgression.currentState === "节点与落地仍在拉扯"
+  );
+});
+
+test("promotes timing progression into structured judgment for timing-heavy questions", () => {
+  const mounting = buildLiuyaoMounting({
+    question: "这个落户申报预计几月份能批下来？",
+    type: "审批",
+    lines: [7, 8, 8, 7, 7, 6],
+    createdAt: "2026-05-02T10:00:00+08:00",
+  });
+
+  const judgment = buildStructuredJudgment({
+    mounting,
+    question: "这个落户申报预计几月份能批下来？",
+    type: "审批",
+  });
+
+  assert.equal(judgment.timingProgression.domain, "approval");
+  assert.match(judgment.timingProgression.formalStage, /正式审核|受理编号|文书流程/);
+  assert.match(judgment.timingProgression.finalStage, /最后批复/);
+  assert.equal(Array.isArray(judgment.timingProgression.hardSignals), true);
+  assert.equal(Array.isArray(judgment.timingProgression.unlockOrder), true);
+  assert.match(judgment.timingProgression.summary, /应期判断/);
+  assert.match(
+    judgment.timingProgression.pointMonthState,
+    /点月更像节点后继续坐实时点|点月更像先起波动、后面反复|点月可作主时点参考|暂无独立点月主线/
+  );
+});
+
+test("builds conflict priority ladder for signal-heavy questions", () => {
+  const mounting = buildLiuyaoMounting({
+    question: "这个项目现在到底先看结果、先看过程，还是先看哪条线主导？",
+    type: "事业",
+    lines: [6, 6, 6, 6, 7, 7],
+    createdAt: "2026-05-02T10:00:00+08:00",
+  });
+
+  const judgment = buildStructuredJudgment({
+    mounting,
+    question: "这个项目现在到底先看结果、先看过程，还是先看哪条线主导？",
+    type: "事业",
+  });
+
+  assert.equal(judgment.conflictPriority.domain, "project");
+  assert.ok(Array.isArray(judgment.conflictPriority.gates));
+  assert.match(judgment.conflictPriority.dominantAxis, /主导动线|用神|自己这一侧|对面\/流程端/);
+  assert.match(judgment.conflictPriority.summary, /总裁决顺序/);
+  assert.match(judgment.conflictPriority.summary, /再按|最后再看应期|最后再看点月/);
+  assert.ok(
+    judgment.constraints.some((item) => /总裁决规则提示/.test(item))
+    || judgment.supports.some((item) => /总裁决规则提示/.test(item))
+  );
+});

@@ -195,7 +195,7 @@ export function buildLeadVerdict({ question = "", plainConclusion = "", resultBa
     return conclusion;
   }
 
-  return rewriteTimingLeadVerdict(conclusion, strippedBasis);
+  return rewriteTimingLeadVerdict(q, conclusion, strippedBasis);
 }
 
 export function buildMountingJudgment(mounting, effectiveQuestion) {
@@ -329,6 +329,7 @@ export function buildReadingFollowUpReply({ record = null, question = "", thread
   const action = record.action || "";
   const criteria = record.criteria || "";
   const recheck = record.recheckSignal || "";
+  const conflictPriority = record.structuredJudgment?.conflictPriority || {};
   const sourceTexts = [basis, yongshen, yuanshen, jishen, choushen, shiYing, moving, tendency, pairSignals, process, narrative, interpretation, meaning].filter(Boolean);
   const termExplanation = buildFollowUpTermExplanation(contextualQuestion, { basis, meaning, narrative, action, recheck });
 
@@ -362,6 +363,114 @@ export function buildReadingFollowUpReply({ record = null, question = "", thread
         : "这条卦里最先该重看的，通常是原来那条最容易让结果不稳的承接层。",
       basis || meaning || narrative,
       "如果新变化只是口头松动、阶段性推进，通常还只是过程更新；只有它真的补到了原来那条薄弱层，才更值得往更乐观的结果上调。",
+    ]);
+  }
+
+  if (/(算过了没有|算通过了吗|正式通过了吗|通过了吗|算正式节点了吗|已经进正式节点了吗|已经落地了吗|算落地了吗|是不是已经稳了|已经稳了吗|现在稳了吗|到底算过了没有|到底算通过了吗)/u.test(contextualQuestion)) {
+    const labels = inferTimingStageLabels(record.question || "");
+    const settlementBoundary = buildDomainSpecificSettlementBoundary(record.question || "", record.structuredJudgment?.movingLines || "");
+    const stageState = inferFollowUpStageState({
+      lead,
+      basis,
+      meaning,
+      recheck,
+      question: record.question || "",
+    });
+    const sceneBridge = buildQuestionSceneBridge(record.question || "", record.structuredJudgment?.movingLines || {}, "unsettled");
+    const targetBridge = buildQuestionSceneTargetBridge(record.question || "", record.structuredJudgment?.movingLines || {});
+
+    if (stageState === "beforeFormal") {
+      return joinFollowUpParts([
+        buildFollowUpConflictAnchor({ record, mode: "gates" }),
+        `按这条卦现在还不算真正进到「${labels.formalStage}」。`,
+        `眼前更像只是先有松动、口头反馈或阶段性推进，离「${labels.formalStage}」本身还差一层。`,
+        basis || meaning,
+        sceneBridge,
+        recheck ? `最稳的确认方式，还是继续盯这条复核信号：${recheck}` : "",
+      ]);
+    }
+
+    if (stageState === "formalNotFinal") {
+      return joinFollowUpParts([
+        buildFollowUpConflictAnchor({ record, mode: "stage" }),
+        `按这条卦现在更像已经碰到「${labels.formalStage}」，但这还不等于已经走到「${labels.finalStage}」。`,
+        settlementBoundary.meaning || `也就是说，现在更像先过了前面的节点，但后面那一步还没真正坐实。`,
+        basis || meaning,
+        targetBridge,
+        recheck ? `所以最该继续看的，不是“有没有松口”，而是会不会很快出现这个真正往后承住的信号：${recheck}` : "",
+      ]);
+    }
+
+    if (stageState === "finalizing") {
+      return joinFollowUpParts([
+        buildFollowUpConflictAnchor({ record, mode: "stage" }),
+        `按这条卦现在已经不只停在「${labels.formalStage}」，而是在往「${labels.finalStage}」逼近。`,
+        `但就算走到这一步，我也不建议把“快成了”直接听成“百分之百已经定了”，最好还是拿现实里的最后承接信号再确认一次。`,
+        basis || meaning,
+        recheck ? `最值得盯的还是这条：${recheck}` : "",
+      ]);
+    }
+
+    return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "stage" }),
+      `顺着这条卦看，现在最关键的是先把「${labels.formalStage}」和「${labels.finalStage}」分开。`,
+      `也就是说，先别急着把眼前的松动、受理、拍板、明确安排或继续承接，直接当成已经彻底过关。`,
+      basis || meaning || narrative,
+      recheck ? `如果后面很快出现这个信号，才更像真的往后面那一步走实了：${recheck}` : "",
+    ]);
+  }
+
+  if (/(走到哪一步了|现在到哪一步了|现在走到哪一步了|目前走到哪一步了|卡在哪一步|差哪一层|离最后还差哪一层|离落地还差哪一层|还差哪一步|现在缺哪一层)/u.test(contextualQuestion)) {
+    const labels = inferTimingStageLabels(record.question || "");
+    const stageState = inferFollowUpStageState({
+      lead,
+      basis,
+      meaning,
+      recheck,
+      question: record.question || "",
+    });
+    const stageSummary = describeFollowUpStage({
+      question: record.question || "",
+      movingLines: record.structuredJudgment?.movingLines || {},
+      stageState,
+      labels,
+    });
+
+    return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "stage" }),
+      stageSummary.current,
+      stageSummary.gap,
+      basis || meaning || narrative,
+      recheck ? `如果你要验证自己是不是已经跨过这一步，最值得继续盯的还是：${recheck}` : "",
+    ]);
+  }
+
+  if (/(强推|硬推).*(卡在哪|卡在什么|会卡哪层|会卡在哪一层)|如果我现在强推|如果我硬推/u.test(contextualQuestion)) {
+    const pushRisk = describePushRiskLayer({
+      question: record.question || "",
+      movingLines: record.structuredJudgment?.movingLines || {},
+    });
+    return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "dominant" }),
+      `如果你现在强推，这条卦最容易卡住的，通常就是${pushRisk.layer}。`,
+      pushRisk.explanation,
+      basis || meaning || narrative,
+      recheck ? `所以强推之前最值得先核的，还是这条会不会松开的信号：${recheck}` : "",
+    ]);
+  }
+
+  if (/(如果我先补|先补材料|先补资源|先补安排|先把.*补齐|如果我先把.*补齐|补齐以后会不会变|补上以后会不会变|补完会不会变|那判断会不会变)/u.test(contextualQuestion)) {
+    const remedyImpact = describeRemedyImpact({
+      question: record.question || "",
+      movingLines: record.structuredJudgment?.movingLines || {},
+      recheck,
+    });
+    return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "gates" }),
+      remedyImpact.opening,
+      remedyImpact.condition,
+      basis || meaning || narrative,
+      recheck ? `最像“真的补到了位”的分界，通常还是这条：${recheck}` : "",
     ]);
   }
 
@@ -515,6 +624,7 @@ export function buildReadingFollowUpReply({ record = null, question = "", thread
   if (/(时间|几月|几月份|什么时候|何时|多久|应期|批复|获批|落地月|时间点)/u.test(contextualQuestion)) {
     const timingEvidence = collectRelevantSentences(sourceTexts, ["应期", "出空", "出月", "点月", "伏神", "飞神", "旬空", "月破", "批复", "落地", "时间"]);
     return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "timing" }),
       lead,
       timingEvidence || basis || narrative,
       recheck ? `如果你要把时间继续盯实，就先看这个复核信号：${recheck}` : "",
@@ -542,6 +652,7 @@ export function buildReadingFollowUpReply({ record = null, question = "", thread
   if (/(动爻|哪条线|哪一爻|主导线|关键动线|背景波动|回头克|回头生|旬空|月破|伏神|飞神)/u.test(contextualQuestion)) {
     const lineEvidence = collectRelevantSentences([moving, basis, narrative, process], ["动爻", "主导", "背景", "回头克", "回头生", "旬空", "月破", "伏神", "飞神"]);
     return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "dominant" }),
       moving || "这条卦的变化点主要还是先看动爻落在哪一层。",
       lineEvidence || basis || narrative,
     ]);
@@ -561,6 +672,7 @@ export function buildReadingFollowUpReply({ record = null, question = "", thread
       "用神", "世爻", "应爻", "动爻", "主导", "坐实", "接不住", "回头克", "回头生", "旬空", "月破", "伏神", "飞神",
     ]);
     return joinFollowUpParts([
+      buildFollowUpConflictAnchor({ record, mode: "summary" }),
       `如果只抓这一条卦的判断链，先看的是：${lead}`,
       evidence || basis || narrative,
       process ? `再往下拆，排卦和断卦主线是：${process}` : "",
@@ -577,6 +689,7 @@ export function buildReadingFollowUpReply({ record = null, question = "", thread
 
   const generalEvidence = collectRelevantSentences(sourceTexts, ["用神", "动爻", "世爻", "应爻", "坐实", "接不住", "主导", "承接"]);
   return joinFollowUpParts([
+    buildFollowUpConflictAnchor({ record, mode: "summary" }),
     lead || "先别急着跳出这条卦，眼下还是先抓主导信号。",
     generalEvidence || basis || narrative || interpretation,
     meaning || "",
@@ -621,6 +734,153 @@ function contextualizeFollowUpQuestion(question, thread) {
     .find((entry) => entry?.role === "user" && entry.content && String(entry.content).trim() !== text);
   if (!previousUserQuestion) return text;
   return `${previousUserQuestion.content}。${text}`;
+}
+
+function inferFollowUpStageState({ lead = "", basis = "", meaning = "", recheck = "", question = "" } = {}) {
+  const text = [lead, basis, meaning, recheck].filter(Boolean).join(" ");
+  const labels = inferTimingStageLabels(question);
+  const escapedFormalStage = escapeRegExp(labels.formalStage);
+  const escapedFinalStage = escapeRegExp(labels.finalStage);
+  const escapedFinalVerb = escapeRegExp(labels.finalVerb);
+
+  if (new RegExp(`还没进${escapedFormalStage}|没进${escapedFormalStage}`, "u").test(text)) {
+    return "beforeFormal";
+  }
+
+  if (new RegExp(`已经不只停在${escapedFormalStage}|逼近${escapedFinalStage}|走到${escapedFinalStage}|${escapedFinalVerb}`, "u").test(text)) {
+    return "finalizing";
+  }
+
+  if (new RegExp(`${escapedFormalStage}|正式节点|正式审核|受理编号|书面口径|拍板节点|明确分工|继续承接|稳定态度`, "u").test(text)) {
+    return "formalNotFinal";
+  }
+
+  if (/没坐实|未坐实|先松口|有松动|阶段性推进|口头反馈|口头说法|口头安排/u.test(text)) {
+    return "beforeFormal";
+  }
+
+  return "unknown";
+}
+
+function escapeRegExp(text = "") {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function describeFollowUpStage({ question = "", movingLines = "", stageState = "unknown", labels = null } = {}) {
+  const stageLabels = labels || inferTimingStageLabels(question);
+  const sceneLabels = inferQuestionSceneLabels(question);
+  const target = movingLines?.dominantTarget || "";
+  const focus = sceneLabels
+    ? (target === "shi" ? sceneLabels.self : target === "ying" ? sceneLabels.other : sceneLabels.core)
+    : "最关键的那层承接条件";
+
+  if (stageState === "beforeFormal") {
+    return {
+      current: `顺着这条卦看，现在更像还停在「${stageLabels.formalStage}」之前。`,
+      gap: `离最后还差的，不只是最后一跳，而是先要让${focus}真正走进「${stageLabels.formalStage}」，然后才谈后面的「${stageLabels.finalStage}」。`,
+    };
+  }
+
+  if (stageState === "formalNotFinal") {
+    return {
+      current: `顺着这条卦看，现在更像已经走到「${stageLabels.formalStage}」这一层了。`,
+      gap: `离最后还差的，是让${focus}从前面的节点继续走到「${stageLabels.finalStage}」，也就是别停在受理、拍板、继续承接或明确安排这里。`,
+    };
+  }
+
+  if (stageState === "finalizing") {
+    return {
+      current: `顺着这条卦看，现在已经不只是卡在「${stageLabels.formalStage}」，而是更像在往「${stageLabels.finalStage}」逼近。`,
+      gap: `离最后还差的，主要是把${focus}最后那层现实承接补实，别让它停在“快成了”却没完全落下。`,
+    };
+  }
+
+  return {
+    current: `顺着这条卦看，现在最该分清的是：到底停在「${stageLabels.formalStage}」前面，还是已经开始往「${stageLabels.finalStage}」走。`,
+    gap: `离最后还差哪一层，还是要回到${focus}这层现实承接去看，而不是只看表面有没有动静。`,
+  };
+}
+
+function describePushRiskLayer({ question = "", movingLines = "" } = {}) {
+  const labels = inferQuestionSceneLabels(question);
+  const target = movingLines?.dominantTarget || "";
+  if (!labels) {
+    return {
+      layer: "原来那条最薄的承接层",
+      explanation: "也就是说，眼前就算能往前拱一点，后面还是会在真正承接结果的那一层被卡住。",
+    };
+  }
+
+  if (target === "yongshen") {
+    return {
+      layer: labels.core,
+      explanation: `也就是说，强推并不会自动把核心条件推实，反而更容易在${labels.settlement}前面暴露问题。`,
+    };
+  }
+  if (target === "shi") {
+    return {
+      layer: labels.self,
+      explanation: `也就是说，真正先吃力的多半还是你自己这一侧，眼前先动了，不等于后面${labels.settlement}就能自然跟上。`,
+    };
+  }
+  if (target === "ying") {
+    return {
+      layer: labels.other,
+      explanation: `也就是说，真正容易掉链子的多半还是对面、对象或流程端这一侧，眼前先松口，不等于后面会继续承接到${labels.settlement}。`,
+    };
+  }
+
+  return {
+    layer: `和${labels.settlement}最相关的那层承接条件`,
+    explanation: "也就是说，眼前推进可能先有动静，但真正决定成不成的那一层不会因为你着急就自动补实。",
+  };
+}
+
+function describeRemedyImpact({ question = "", movingLines = "", recheck = "" } = {}) {
+  const labels = inferQuestionSceneLabels(question);
+  const target = movingLines?.dominantTarget || "";
+  const focus = !labels
+    ? "原来那条最薄的承接层"
+    : (target === "shi" ? labels.self : target === "ying" ? labels.other : labels.core);
+
+  const opening = `如果你先把 ${focus} 这一层补上，这条卦当然可能会往更顺的方向变，但前提不是“做了动作”，而是“那层缺口真的补实了”。`;
+  const condition = recheck
+    ? "也就是说，只有当现实变化已经碰到原来那条最薄的承接层，这次判断才更值得从“过程更新”往“结果更新”走。"
+    : `也就是说，补得有没有用，不看你动没动，而看它有没有真的往${labels?.settlement || "最后那一步"}继续承住。`;
+
+  return { opening, condition };
+}
+
+function buildFollowUpConflictAnchor({ record = null, mode = "summary" } = {}) {
+  const conflictPriority = record?.structuredJudgment?.conflictPriority || {};
+  const timingProgression = record?.structuredJudgment?.timingProgression || {};
+  if (!conflictPriority || !conflictPriority.summary) return "";
+
+  if (mode === "gates" && Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return `先按总裁决顺序看，这里要先分【有没有资格谈结果】；眼下最先要处理的是 ${conflictPriority.gates.join("、")} 这些资格层卡点。`;
+  }
+
+  if (mode === "dominant") {
+    return `先按总裁决顺序看，这里主要在分【哪条线真在主导】；眼下要先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis || "主导动线")} 往下看。`;
+  }
+
+  if (mode === "stage") {
+    return `先按总裁决顺序看，这里主要在分【现在停在节点，还是已经往最后落地走】；${trimTrailingPunctuation(conflictPriority.stageAxis || "先别把节点和最终落地混成一层")}。`;
+  }
+
+  if (mode === "timing") {
+    return `先按总裁决顺序看，这里最后才轮到【应期层】；${trimTrailingPunctuation(timingProgression.summary || "先解锁，再点月")}。`;
+  }
+
+  const parts = [
+    Array.isArray(conflictPriority.gates) && conflictPriority.gates.length
+      ? `先看资格层卡点：${conflictPriority.gates.join("、")}`
+      : "",
+    conflictPriority.dominantAxis ? `再看主导线：${trimTrailingPunctuation(conflictPriority.dominantAxis)}` : "",
+    conflictPriority.stageAxis ? `再分节点层：${trimTrailingPunctuation(conflictPriority.stageAxis)}` : "",
+    timingProgression.summary ? `最后看应期层：${trimTrailingPunctuation(timingProgression.summary)}` : "",
+  ].filter(Boolean);
+  return parts.length ? `先按总裁决顺序看：${parts.join("；")}。` : "";
 }
 
 function buildFollowUpTermExplanation(question, context = {}) {
@@ -779,6 +1039,7 @@ function buildConclusionSections({
   const constraints = (structuredJudgment?.constraints || []).slice(0, 2).join(" ");
   const movingSummary = movingLines.summary || "";
   const pairSummary = structuredJudgment?.pairSignals?.summary || "";
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
   const yongshenSummary = structuredJudgment?.yongshen?.summary || "";
   const labels = inferQuestionSceneLabels(question);
   const dominantMove = buildDominantMoveGuidance(movingLines);
@@ -793,6 +1054,7 @@ function buildConclusionSections({
   const unstableOpportunity = /接得住|承接条件/u.test(caseRuleText);
   const riseThenStall = /先松后紧|先起后挫|先起动静/u.test(caseRuleText);
   const unsettledResult = /意向当成立成|结果(?:未必)?已经坐实|没坐实|未坐实|可谈基础/u.test(caseRuleText);
+  const conflictPlain = buildConflictPriorityPlainExplanation(conflictPriority, question, structuredJudgment?.movingLines || "");
 
   const outcomeExplainParts = [];
   if (yongshenSummary) {
@@ -811,6 +1073,9 @@ function buildConclusionSections({
     outcomeExplainParts.push(`白话说，这里最要防的是眼前先有推进，后面又卡住，所以不能把过程里的热度直接当成最后结果。`);
   } else if (tendency) {
     outcomeExplainParts.push(`白话说，这一节落回你的问题，就是先判断这件事最后更像顺着 ${labels.settlement} 往下走，还是会卡在前面的关键层。`);
+  }
+  if (conflictPlain) {
+    outcomeExplainParts.push(conflictPlain);
   }
 
   const outcome = [
@@ -831,6 +1096,7 @@ function buildConclusionSections({
         : `白话说，这一节讲的是【过程与压力】。重点是把卦里最明显的牵制点，翻成你现实里最容易卡住的那一层。`;
   const processPressure = [
     processTechnical || "过程上要先看卦里最明显的牵制点，再看它会不会继续放大。",
+    conflictPriority.summary ? `总裁决顺序上，${trimTrailingPunctuation(conflictPriority.summary)}。` : "",
     targetBridge ? trimLeadingPunctuation(targetBridge) : "",
     processPlain,
   ].filter(Boolean).join("\n\n");
@@ -937,6 +1203,7 @@ function buildDivinationProcess({ effectiveQuestion, type, hexagram, classicalTe
       chosenRow,
       hiddenCandidate,
       selectionReason: liuyaoMounting?.yongshenSelection?.selectionReason || "",
+      structuredJudgment,
     }),
     coreAnalysisStrength: buildCoreAnalysisStrength({
       question: effectiveQuestion,
@@ -945,6 +1212,7 @@ function buildDivinationProcess({ effectiveQuestion, type, hexagram, classicalTe
       hiddenCandidate,
       movingRows,
       mounting: liuyaoMounting,
+      structuredJudgment,
     }),
     coreAnalysisShiYingMoving: buildCoreAnalysisShiYingMoving({
       question: effectiveQuestion,
@@ -964,8 +1232,14 @@ function buildDivinationProcess({ effectiveQuestion, type, hexagram, classicalTe
   };
 }
 
-function buildCoreAnalysisYongshenPick({ question = "", preferredYongshen = "", chosenLabel = "", chosenRow = null, hiddenCandidate = null, selectionReason = "" }) {
+function buildCoreAnalysisYongshenPick({ question = "", preferredYongshen = "", chosenLabel = "", chosenRow = null, hiddenCandidate = null, selectionReason = "", structuredJudgment = null }) {
   const labels = inferQuestionSceneLabels(question);
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
+  const conflictLead = buildCoreAnalysisConflictLead({
+    step: "gates",
+    question,
+    conflictPriority,
+  });
   const technical = hiddenCandidate
     ? `这次围绕「${question}」先取 ${preferredYongshen} 为用神，但明爻不现，所以改从伏神去看，实际落在 ${formatHiddenLabel(hiddenCandidate)}。`
     : chosenRow
@@ -973,11 +1247,12 @@ function buildCoreAnalysisYongshenPick({ question = "", preferredYongshen = "", 
       : `这次围绕「${question}」先取 ${preferredYongshen} 为用神。`;
   const reason = selectionReason ? `取用依据上，${selectionReason}` : "";
   const plain = `白话解释：这一节说的是你这次问题的【核心条件】。放到现实里，就是先盯 ${labels.core} 这一层，而不是先被表面热闹带走。`;
-  return [technical, reason, plain].filter(Boolean).join(" ");
+  return [conflictLead, technical, reason, plain].filter(Boolean).join(" ");
 }
 
-function buildCoreAnalysisStrength({ question = "", chosenLabel = "", chosenRow = null, hiddenCandidate = null, movingRows = [], mounting = null }) {
+function buildCoreAnalysisStrength({ question = "", chosenLabel = "", chosenRow = null, hiddenCandidate = null, movingRows = [], mounting = null, structuredJudgment = null }) {
   const labels = inferQuestionSceneLabels(question);
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
   const monthDay = [
     chosenRow?.monthState ? `月建${chosenRow.monthState}` : "",
     chosenRow?.dayState ? `日辰${chosenRow.dayState}` : "",
@@ -989,6 +1264,11 @@ function buildCoreAnalysisStrength({ question = "", chosenLabel = "", chosenRow 
   const movingHint = movingRows.length
     ? `本卦动在 ${movingRows.map((row) => `${row.label}${row.sixKin}${row.branch}${row.branchElement}`).join("、")}，所以要把动变后的生克也一起并看。`
     : "本卦无动爻，旺衰先以原局、月建、日辰为主。";
+  const conflictLead = buildCoreAnalysisConflictLead({
+    step: "gates",
+    question,
+    conflictPriority,
+  });
   const technical = chosenRow
     ? `${chosenLabel}这一爻眼下${monthDay ? `主要看 ${monthDay}` : "先看月日对它的生扶和牵制"}，${transform ? `并且${transform}` : "再看它有没有真正得力。"}`
     : hiddenCandidate
@@ -996,14 +1276,20 @@ function buildCoreAnalysisStrength({ question = "", chosenLabel = "", chosenRow 
       : `这一层先看用神旺衰，再看动变。`;
   const plain = `白话解释：这里讲的是【这件事眼下有没有真力气往下走】。放到你的问题里，就是 ${labels.core} 这层现在到底是已经站住，还是只是看起来有动静。`;
   const monthBuildHint = mounting?.monthBuild ? `当前月建为${mounting.monthBuild}，所以先据此定它是得势还是受制。` : "";
-  return [technical, monthBuildHint, movingHint, plain].filter(Boolean).join(" ");
+  return [conflictLead, technical, monthBuildHint, movingHint, plain].filter(Boolean).join(" ");
 }
 
 function buildCoreAnalysisShiYingMoving({ question = "", chosenRow = null, shiRow = null, yingRow = null, movingRows = [], structuredJudgment = null }) {
   const labels = inferQuestionSceneLabels(question);
   const movingSummary = structuredJudgment?.movingLines?.summary || "";
   const shiYingSummary = structuredJudgment?.shiYing?.summary || "";
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
   const targetBridge = buildQuestionSceneTargetBridge(question, movingSummary);
+  const conflictLead = buildCoreAnalysisConflictLead({
+    step: "dominant",
+    question,
+    conflictPriority,
+  });
   const technical = [
     shiRow && yingRow
       ? `世爻在 ${formatDetailedRowLabel(shiRow)}，应爻在 ${formatDetailedRowLabel(yingRow)}。`
@@ -1015,30 +1301,65 @@ function buildCoreAnalysisShiYingMoving({ question = "", chosenRow = null, shiRo
     movingSummary,
   ].filter(Boolean).join(" ");
   const plain = `白话解释：这里讲的是【到底谁先动、哪一侧先卡】。放到现实里，就是先分清是 ${labels.self} 先承不住，还是 ${labels.other} 只松口不承接。`;
-  return [technical, targetBridge, plain].filter(Boolean).join(" ");
+  return [conflictLead, technical, targetBridge, plain].filter(Boolean).join(" ");
 }
 
 function buildCoreAnalysisTrend({ question = "", type = "", hexagram = null, mounting = null, structuredJudgment = null }) {
   const labels = inferQuestionSceneLabels(question);
   const tendency = structuredJudgment?.tendency?.summary || "";
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
+  const timingProgression = structuredJudgment?.timingProgression || {};
   const changedName = mounting?.changed?.name || hexagram?.changed || "变卦";
   const primaryName = mounting?.primary?.name || hexagram?.primary || "本卦";
   const pairSummary = structuredJudgment?.pairSignals?.summary || "";
+  const conflictLead = buildCoreAnalysisConflictLead({
+    step: "stageAndTiming",
+    question,
+    conflictPriority,
+    timingProgression,
+  });
   const technical = `本卦 ${primaryName} 变 ${changedName}，最后要看这次变化是把事情往坐实上推，还是只让过程先热起来。${pairSummary ? ` ${pairSummary}` : ""}${tendency ? ` ${tendency}` : ""}`;
   const plain = `白话解释：这里讲的是【总体趋势】。也就是这件事最后更像停在 ${labels.settlement} 前面，还是会继续往真正落地、兑现、批复、稳住那一步走。`;
   if (type === "审批" || /落户|积分|审批|批复/u.test(question)) {
-    return [technical, plain, "放到这类题里，最关键的不是有没有松动，而是有没有继续推进到受理、正式审核，再到最后批复。"] .filter(Boolean).join(" ");
+    return [conflictLead, technical, plain, "放到这类题里，最关键的不是有没有松动，而是有没有继续推进到受理、正式审核，再到最后批复。"] .filter(Boolean).join(" ");
   }
   if (type === "财务" || /分红|盈利|创业/u.test(question)) {
-    return [technical, plain, "放到这类题里，最关键的不是嘴上说有钱，而是有没有继续推进到书面口径、拍板，再到真正兑现落袋。"] .filter(Boolean).join(" ");
+    return [conflictLead, technical, plain, "放到这类题里，最关键的不是嘴上说有钱，而是有没有继续推进到书面口径、拍板，再到真正兑现落袋。"] .filter(Boolean).join(" ");
   }
   if (/项目|合作|老师|教练/u.test(question)) {
-    return [technical, plain, "放到这类题里，最关键的不是眼前谈得热不热，而是有没有继续推进到明确分工、持续承接，再到真正落地。"] .filter(Boolean).join(" ");
+    return [conflictLead, technical, plain, "放到这类题里，最关键的不是眼前谈得热不热，而是有没有继续推进到明确分工、持续承接，再到真正落地。"] .filter(Boolean).join(" ");
   }
   if (/感情|复合|恋爱/u.test(question)) {
-    return [technical, plain, "放到这类题里，最关键的不是一时松口，而是有没有继续推进到明确安排、稳定态度，再到真正稳住关系。"] .filter(Boolean).join(" ");
+    return [conflictLead, technical, plain, "放到这类题里，最关键的不是一时松口，而是有没有继续推进到明确安排、稳定态度，再到真正稳住关系。"] .filter(Boolean).join(" ");
   }
-  return [technical, plain].filter(Boolean).join(" ");
+  return [conflictLead, technical, plain].filter(Boolean).join(" ");
+}
+
+function buildCoreAnalysisConflictLead({ step = "", question = "", conflictPriority = {}, timingProgression = {} } = {}) {
+  if (!conflictPriority || !conflictPriority.summary) return "";
+
+  if (step === "gates" && Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return `按总裁决顺序，这一步先看有没有资格谈结果：眼下最先要处理的是 ${conflictPriority.gates.join("、")} 这些资格层卡点。`;
+  }
+
+  if (step === "dominant") {
+    if (conflictPriority.dominantAxis) {
+      return `按总裁决顺序，资格层看过以后，下一步就要分清哪条线真在主导：先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis)} 往下断。`;
+    }
+    return "按总裁决顺序，资格层看过以后，下一步就要分清到底是哪条动线真在主导。";
+  }
+
+  if (step === "stageAndTiming") {
+    const stageText = conflictPriority.stageAxis
+      ? `再分它现在更像停在 ${trimTrailingPunctuation(conflictPriority.stageAxis)} 这一层`
+      : "再分它现在停在节点，还是已经往真正落地走";
+    const timingText = timingProgression?.summary
+      ? `应期上则按 ${trimTrailingPunctuation(timingProgression.summary)} 这条顺序去看。`
+      : "应期上则继续按先解锁、后点月去看。";
+    return `按总裁决顺序，主导线分出来以后，${stageText}；${timingText}`;
+  }
+
+  return "";
 }
 
 function buildCastingOverview({ mounting = null } = {}) {
@@ -1389,17 +1710,32 @@ function buildTimingConclusion({ question = "", mounting = null, structuredJudgm
     flyingClashLabel,
     singleMoveMonthLabel,
   });
+  const gateStageLabel = timingPriority.gateLabels.find(Boolean) || timingPriority.gateLabel || "";
 
   if (/获批|审批|批复/u.test(q)) {
     if (!singleMove && movingRows.length >= 2 && timingKeyMonthLabel && timingPriority.hasPriority) {
       const finalTimingLabel = timingPriority.finalLabel || timingKeyMonthLabel;
-      return `结论先看：这件事不会马上获批，应期要${timingPriority.orderText}，再把${formatRowLabel(timingKeyRow)}这条关键动线点出的${finalTimingLabel}当成更可能真正落批的时点。${timingMoveRoles.backgroundText || "其余动爻更像过程里的波动，不先定最后结果。"}。`;
+      return `结论先看：这件事不会马上获批，应期要${timingPriority.orderText}。${buildTimingStageConclusion({
+        question: q,
+        gateLabel: gateStageLabel,
+        finalLabel: finalTimingLabel,
+        rowLabel: formatRowLabel(timingKeyRow),
+        blocked: true,
+      })}${timingMoveRoles.backgroundText ? `${timingMoveRoles.backgroundText}。` : "其余动爻更像过程里的波动，不先定最后结果。"}`
     }
     if (!singleMove && movingRows.length >= 2 && timingKeyMonthLabel && !timingPriority.hasPriority) {
-      return `结论先看：这件事更像在${timingKeyMonthLabel}前后真正落批。${timingMoveRoles.keyText || "关键动线更能定结果时间"}，${timingMoveRoles.backgroundText || "其余动爻先作背景波动"}。`;
+      return `结论先看：${buildTimingStageConclusion({
+        question: q,
+        finalLabel: timingKeyMonthLabel,
+      })}${timingMoveRoles.keyText ? `${timingMoveRoles.keyText}，` : "关键动线更能定结果时间，"}${timingMoveRoles.backgroundText || "其余动爻先作背景波动"}。`;
     }
     if (singleMoveMonthLabel && timingPriority.hasPriority) {
-      return `结论先看：这件事不会马上获批，应期要${timingPriority.orderText}，再看${singleMoveMonthLabel}前后能不能真正落批。`;
+      return `结论先看：这件事不会马上获批，应期要${timingPriority.orderText}。${buildTimingStageConclusion({
+        question: q,
+        gateLabel: gateStageLabel,
+        finalLabel: singleMoveMonthLabel,
+        blocked: true,
+      })}`;
     }
     if (isVoid && isMonthBroken && (monthGateLabel || revealLabel)) {
       return `结论先看：这件事当下不会获批，先要出月再出空，更像等到${monthGateLabel || revealLabel}之后，靠近${revealLabel || monthGateLabel}前后才见批复。`;
@@ -1448,14 +1784,33 @@ function buildTimingConclusion({ question = "", mounting = null, structuredJudgm
   if (!singleMove && movingRows.length >= 2 && timingKeyMonthLabel && timingPriority.hasPriority) {
     const finalTimingLabel = timingPriority.finalLabel || timingKeyMonthLabel;
     return blocked
-      ? `结论先看：这件事不会马上见结果，应期要${timingPriority.orderText}，再把${formatRowLabel(timingKeyRow)}这条关键动线点出的${finalTimingLabel}当成更可能真正落地的时点。${timingMoveRoles.backgroundText || "其余动爻更像过程里的波动，不先定最后结果。"}。`
-      : `结论先看：这件事更像要先按${timingPriority.orderText}把前置关口解开，再把${formatRowLabel(timingKeyRow)}这条关键动线点出的${finalTimingLabel}当成更可能见结果的时点。${timingMoveRoles.backgroundText || "其余动爻更像过程里的波动，不先定最后结果。"}。`;
+      ? `结论先看：这件事不会马上见结果，应期要${timingPriority.orderText}。${buildTimingStageConclusion({
+        question: q,
+        gateLabel: gateStageLabel,
+        finalLabel: finalTimingLabel,
+        rowLabel: formatRowLabel(timingKeyRow),
+        blocked: true,
+      })}${timingMoveRoles.backgroundText ? `${timingMoveRoles.backgroundText}。` : "其余动爻更像过程里的波动，不先定最后结果。"}`
+      : `结论先看：${buildTimingStageConclusion({
+        question: q,
+        gateLabel: gateStageLabel,
+        finalLabel: finalTimingLabel,
+        rowLabel: formatRowLabel(timingKeyRow),
+        blocked: false,
+      })}${timingMoveRoles.backgroundText ? `${timingMoveRoles.backgroundText}。` : "其余动爻更像过程里的波动，不先定最后结果。"}`
   }
 
   if (!singleMove && movingRows.length >= 2 && timingKeyMonthLabel && !timingPriority.hasPriority) {
     return blocked
-      ? `结论先看：这件事更像在${timingKeyMonthLabel}前后真正见结果，但中间还会有过程波动。${timingMoveRoles.keyText || "关键动线更能定结果时间"}，${timingMoveRoles.backgroundText || "其余动爻先作背景波动"}。`
-      : `结论先看：这件事更像在${timingKeyMonthLabel}前后见结果。${timingMoveRoles.keyText || "关键动线更能定结果时间"}，${timingMoveRoles.backgroundText || "其余动爻先作背景波动"}。`;
+      ? `结论先看：${buildTimingStageConclusion({
+        question: q,
+        finalLabel: timingKeyMonthLabel,
+        blocked: true,
+      })}${timingMoveRoles.keyText ? `${timingMoveRoles.keyText}，` : "关键动线更能定结果时间，"}${timingMoveRoles.backgroundText || "其余动爻先作背景波动"}。`
+      : `结论先看：${buildTimingStageConclusion({
+        question: q,
+        finalLabel: timingKeyMonthLabel,
+      })}${timingMoveRoles.keyText ? `${timingMoveRoles.keyText}，` : "关键动线更能定结果时间，"}${timingMoveRoles.backgroundText || "其余动爻先作背景波动"}。`;
   }
 
   if (monthLabel) {
@@ -1502,6 +1857,7 @@ export function buildRuleDrivenResultBasis({ question = "", type = "", mounting 
   const hardTiming = Boolean(isVoid || isMonthBroken || isHidden || singleMove || /回头生|回头克/u.test(transformEffect) || hiddenRelation === "飞来克伏");
   const constraints = `${(structuredJudgment?.constraints || []).join(" ")} ${structuredJudgment?.yongshen?.summary || ""}`.trim();
   const caseRuleSignals = structuredJudgment?.caseRuleSignals || {};
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
   const caseRuleEntries = caseRuleSignals.entries || [];
   const caseRuleText = [caseRuleSignals.summary, ...(caseRuleSignals.supports || []), ...(caseRuleSignals.constraints || [])].join(" ");
   const hasCaseRuleDomain = (domain) => caseRuleEntries.some((entry) => entry.domain === domain);
@@ -1539,6 +1895,7 @@ export function buildRuleDrivenResultBasis({ question = "", type = "", mounting 
     flyingClashLabel,
     singleMoveMonthLabel: singleMove?.branch ? branchToTimingLabel(singleMove.branch, mounting?.createdAt) : "",
   });
+  const stageLabels = inferTimingStageLabels(q);
 
   if (/几月|几月份|什么时候|何时|多久|应期|获批|审批|批复|落地时间/u.test(q)) {
     if (singleMove && timingPriority.hasPriority) {
@@ -1548,7 +1905,7 @@ export function buildRuleDrivenResultBasis({ question = "", type = "", mounting 
         isMonthBroken ? "月破" : "",
         isHidden ? "伏神未透" : "",
         hiddenRelation === "飞来克伏" ? "飞神压伏" : "",
-      ].filter(Boolean).join("、")}，应期要${timingPriority.orderText}。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""}${gateHint}`;
+      ].filter(Boolean).join("、")}，应期要${timingPriority.orderText}。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""}${gateHint} 白话说，先把${stageLabels.formalStage}这一层等到位，再把动爻点出的月份当成更可能走到${stageLabels.finalStage}的时点。`;
     }
     if (!singleMove && movingRows.length >= 2 && timingKeyRow && timingKeyMonthLabel) {
       if (timingPriority.hasPriority) {
@@ -1556,9 +1913,9 @@ export function buildRuleDrivenResultBasis({ question = "", type = "", mounting 
           finalLabelOverride: timingKeyMonthLabel,
           rowLabel: formatRowLabel(timingKeyRow),
         });
-        return `应期依据：${opening} 这卦动爻不止一处，不能把几条动线并排当时间点。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""} 应期先看${formatRowLabel(timingKeyRow)}这条关键动线，但眼前还要按「${timingPriority.orderText}」的顺序先把前置关口解开；${timingMoveRoles.keyText}${timingMoveRoles.backgroundText ? `，${timingMoveRoles.backgroundText}` : ""}。${gateHint}`;
+        return `应期依据：${opening} 这卦动爻不止一处，不能把几条动线并排当时间点。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""} 应期先看${formatRowLabel(timingKeyRow)}这条关键动线，但眼前还要按「${timingPriority.orderText}」的顺序先把前置关口解开；${timingMoveRoles.keyText}${timingMoveRoles.backgroundText ? `，${timingMoveRoles.backgroundText}` : ""}。${gateHint} 白话说，更像先在前面的月份进入${stageLabels.formalStage}，再把后面的关键月份当成真正走到${stageLabels.finalStage}的时点。`;
       }
-      return `应期依据：${opening} 这卦动爻不止一处，不能把几条动线并排当时间点。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""} 应期先看${formatRowLabel(timingKeyRow)}这条关键动线，再把${timingKeyMonthLabel}当作优先参考；${timingMoveRoles.keyText}${timingMoveRoles.backgroundText ? `，${timingMoveRoles.backgroundText}` : ""}。`;
+      return `应期依据：${opening} 这卦动爻不止一处，不能把几条动线并排当时间点。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""} 应期先看${formatRowLabel(timingKeyRow)}这条关键动线，再把${timingKeyMonthLabel}当作优先参考；${timingMoveRoles.keyText}${timingMoveRoles.backgroundText ? `，${timingMoveRoles.backgroundText}` : ""}。白话说，这个时间点更像真正走到${stageLabels.finalStage}的时候。`;
     }
     if (isVoid) {
       return `应期依据：${opening} 用神逢旬空，这类题先不急着看眼前，而是先看冲空或出空。${movingTail}${foundationalTail ? ` ${foundationalTail}` : ""} 所以当前先把${clashLabel || monthLabel}当作结果较容易落地的时点。`;
@@ -1588,7 +1945,27 @@ export function buildRuleDrivenResultBasis({ question = "", type = "", mounting 
   const shiYing = structuredJudgment?.shiYing?.summary || "";
   const pairSummary = structuredJudgment?.pairSignals?.summary || "";
   const dominantMoveBasisTail = buildDominantMoveBasisTail(structuredJudgment?.movingLines || "");
-  return [foundationalTail, caseRuleBasisTail, settlementSideBasisTail, dominantMoveBasisTail, tendency, shiYing, pairSummary].filter(Boolean).join(" ");
+  const conflictBasisTail = buildConflictPriorityBasisTail({
+    question: q,
+    conflictPriority,
+    movingLines: structuredJudgment?.movingLines || {},
+  });
+  return [conflictBasisTail, foundationalTail, caseRuleBasisTail, settlementSideBasisTail, dominantMoveBasisTail, tendency, shiYing, pairSummary].filter(Boolean).join(" ");
+}
+
+function buildConflictPriorityBasisTail({ question = "", conflictPriority = {}, movingLines = {} } = {}) {
+  if (!conflictPriority || !conflictPriority.summary) return "";
+  const labels = inferQuestionSceneLabels(question);
+  const target = movingLines?.dominantTarget || "";
+  const side = target === "shi"
+    ? labels.self
+    : target === "ying"
+      ? labels.other
+      : labels.core;
+  if (Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return `总裁决先看：这卦眼下还带 ${conflictPriority.gates.join("、")} 这些资格层卡点，所以先不把松动、受理、安排或点月直接听成最后结果；要先看 ${side} 这一层有没有真正过门槛。`;
+  }
+  return `总裁决先看：这卦资格层眼下不算最硬的卡点，先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis || "主导动线")} 往下断，再分它现在停在节点，还是已经往最后落地走。`;
 }
 
 function summarizeTimingRowState(row) {
@@ -1807,6 +2184,72 @@ function buildDomainSpecificSettlementBoundary(question = "", movingLines = "") 
     criteria: "",
     recheck: "",
   };
+}
+
+function inferTimingStageLabels(question = "") {
+  const q = String(question || "");
+  if (/获批|审批|批复|积分|落户/u.test(q)) {
+    return {
+      formalStage: "受理编号和正式审核节点",
+      finalStage: "最后批复",
+      finalVerb: "真正落批",
+    };
+  }
+  if (/分红|创业/u.test(q)) {
+    return {
+      formalStage: "书面口径和拍板节点",
+      finalStage: "真正兑现落袋",
+      finalVerb: "真正兑现",
+    };
+  }
+  if (/项目|合作|老师|教练/u.test(q)) {
+    return {
+      formalStage: "明确分工和继续承接节点",
+      finalStage: "真正落地",
+      finalVerb: "真正落地",
+    };
+  }
+  if (/感情|关系|对象|复合|婚姻|暧昧/u.test(q)) {
+    return {
+      formalStage: "明确安排和稳定态度节点",
+      finalStage: "真正稳住关系",
+      finalVerb: "真正稳住",
+    };
+  }
+  return {
+    formalStage: "前置节点",
+    finalStage: "真正落地",
+    finalVerb: "真正见结果",
+  };
+}
+
+function buildTimingStageConclusion({
+  question = "",
+  gateLabel = "",
+  finalLabel = "",
+  rowLabel = "",
+  blocked = false,
+} = {}) {
+  const labels = inferTimingStageLabels(question);
+  const finalTarget = rowLabel && finalLabel
+    ? `${rowLabel}这条关键动线点出的${finalLabel}`
+    : finalLabel || rowLabel || "后面真正坐实的时点";
+  if (gateLabel && finalLabel) {
+    return blocked
+      ? `这件事不会马上见结果，更像先在${gateLabel}前后进入${labels.formalStage}，再把${finalTarget}当成更可能${labels.finalVerb}的时点。`
+      : `这件事更像先在${gateLabel}前后进入${labels.formalStage}，再把${finalTarget}当成更可能${labels.finalVerb}的时点。`;
+  }
+  if (gateLabel) {
+    return blocked
+      ? `这件事不会马上见结果，更像先在${gateLabel}前后进入${labels.formalStage}，后面再看能不能真正走到${labels.finalStage}。`
+      : `这件事更像先在${gateLabel}前后进入${labels.formalStage}，后面再看能不能真正走到${labels.finalStage}。`;
+  }
+  if (finalLabel) {
+    return blocked
+      ? `这件事不会马上见结果，更像在${finalLabel}前后走到${labels.finalStage}。`
+      : `这件事更像在${finalLabel}前后走到${labels.finalStage}。`;
+  }
+  return "";
 }
 
 function inferQuestionSceneLabels(question = "") {
@@ -2497,53 +2940,61 @@ export function buildRuleDrivenActionExperiment({ question = "", type = "", moun
   const unsettledFocus = buildDominantUnsettledFocus(structuredJudgment?.movingLines || "");
   const riseThenStallFocus = buildDominantRiseThenStallFocus(structuredJudgment?.movingLines || "");
   const settlementBoundary = buildDomainSpecificSettlementBoundary(q, structuredJudgment?.movingLines || "");
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
+  const timingProgression = structuredJudgment?.timingProgression || {};
+  const conflictActionLead = buildConflictPriorityActionLead({
+    question: q,
+    conflictPriority,
+    timingProgression,
+    movingLines: structuredJudgment?.movingLines || {},
+  });
 
   if (/分红|创业/u.test(q)) {
     if (unstableOpportunity) {
       return {
-        action: "别先盯账上有没有利润，先把分红承接条件拆开核一次：分配口径、兑现时间、预留资金、书面规则和谁拍板，72 小时内至少问清两项。",
-        criteria: "明确两条分红承接条件，并确认现在到底卡在规则、资金、书面口径，还是内部拍板。",
+        action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}别先盯账上有没有利润，先把分红承接条件拆开核一次：分配口径、兑现时间、预留资金、书面规则和谁拍板，72 小时内至少问清两项。`,
+        criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}明确两条分红承接条件，并确认现在到底卡在规则、资金、书面口径，还是内部拍板。`,
       };
     }
     if (riseThenStall) {
       return {
-        action: `${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}再把最近一次看起来要推进分红的信号单独拎出来，追问后面最可能卡住它的是规则、现金流，还是内部意见。`,
-        criteria: `${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}确认一条“先有动静、后面会卡”的真实证据，别把松动误当能落袋。`,
+        action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}再把最近一次看起来要推进分红的信号单独拎出来，追问后面最可能卡住它的是规则、现金流，还是内部意见。`,
+        criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}确认一条“先有动静、后面会卡”的真实证据，别把松动误当能落袋。`,
       };
     }
     if (unsettledResult) {
       return {
-        action: `${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}再核一次哪些已经成书面、哪些还只是意向。`,
-        criteria: `${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}再分清一条已经坐实的分红条件，和一条仍停在口头或未拍板阶段的说法。`,
+        action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}再核一次哪些已经成书面、哪些还只是意向。`,
+        criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}再分清一条已经坐实的分红条件，和一条仍停在口头或未拍板阶段的说法。`,
       };
     }
     return {
-      action: "这周内和合伙人或财务核对一次利润表、预留资金和分红触发条件，并把模糊条款单独记下来。",
-      criteria: "拿到至少一个明确的数字或时间点，并确认一条分红前提是否已经满足。",
+      action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}这周内和合伙人或财务核对一次利润表、预留资金和分红触发条件，并把模糊条款单独记下来。`,
+      criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}拿到至少一个明确的数字或时间点，并确认一条分红前提是否已经满足。`,
     };
   }
   if (/积分|落户/u.test(q)) {
     if (unstableOpportunity) {
       return {
-        action: `${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}把落户承接条件拆成三栏：资格、材料、审核节点，72 小时内逐项核一遍，先找出真正接不住的那一层。`,
-        criteria: `${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}明确一项当前最薄弱的承接条件，并知道要补的是材料、资格、审核节点，还是流程承接。`,
+        action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}把落户承接条件拆成三栏：资格、材料、审核节点，72 小时内逐项核一遍，先找出真正接不住的那一层。`,
+        criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}明确一项当前最薄弱的承接条件，并知道要补的是材料、资格、审核节点，还是流程承接。`,
       };
     }
     if (riseThenStall) {
       return {
-        action: `${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}${riseThenStallFocus.action ? `${riseThenStallFocus.action}，` : ""}${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}把最近一次流程推进的迹象单独记下来，再追问它后面最可能卡住的环节，是补件、审核，还是政策口径。`,
-        criteria: `${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}${riseThenStallFocus.criteria ? `${riseThenStallFocus.criteria}，` : ""}${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}确认一条“眼前在动、后面会卡”的真实流程风险，而不是只看当前进度。 `,
+        action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}${riseThenStallFocus.action ? `${riseThenStallFocus.action}，` : ""}${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}把最近一次流程推进的迹象单独记下来，再追问它后面最可能卡住的环节，是补件、审核，还是政策口径。`,
+        criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}${riseThenStallFocus.criteria ? `${riseThenStallFocus.criteria}，` : ""}${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}确认一条“眼前在动、后面会卡”的真实流程风险，而不是只看当前进度。 `,
       };
     }
     if (unsettledResult) {
       return {
-        action: `${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}${unsettledFocus.action ? `${unsettledFocus.action}，` : ""}${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}再核清哪一层已经坐实、哪一层还只是松动。`,
-        criteria: `${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}${unsettledFocus.criteria ? `${unsettledFocus.criteria}，` : ""}${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}分清一条已经进入正式流程的节点，和一条仍停在口头或未编号阶段的反馈。`,
+        action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}${settlementBoundary.action ? `${settlementBoundary.action}，` : ""}${unsettledFocus.action ? `${unsettledFocus.action}，` : ""}${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}再核清哪一层已经坐实、哪一层还只是松动。`,
+        criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}${settlementBoundary.criteria ? `${settlementBoundary.criteria}，` : ""}${unsettledFocus.criteria ? `${unsettledFocus.criteria}，` : ""}${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}分清一条已经进入正式流程的节点，和一条仍停在口头或未编号阶段的反馈。`,
       };
     }
     return {
-      action: `${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}把积分表、证明材料和政策细则对一遍，找出当前最可能卡审核的那一项，在 72 小时内补核一次。`,
-      criteria: `${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}明确一项分数差距、一个审核节点，或发现并纠正一处材料缺口。`,
+      action: `${conflictActionLead.actionLead ? `${conflictActionLead.actionLead}；` : ""}${dominantFollowthrough.actionFocus ? `${dominantFollowthrough.actionFocus}，` : ""}把积分表、证明材料和政策细则对一遍，找出当前最可能卡审核的那一项，在 72 小时内补核一次。`,
+      criteria: `${conflictActionLead.criteriaLead ? `${conflictActionLead.criteriaLead}；` : ""}${dominantFollowthrough.criteriaFocus ? `${dominantFollowthrough.criteriaFocus}，` : ""}明确一项分数差距、一个审核节点，或发现并纠正一处材料缺口。`,
     };
   }
   if (/集中办公|推迟|办公/u.test(q)) {
@@ -2715,30 +3166,38 @@ export function buildRuleDrivenRecheckSignal({ question = "", type = "", mountin
   const unsettledFocus = buildDominantUnsettledFocus(structuredJudgment?.movingLines || "");
   const riseThenStallFocus = buildDominantRiseThenStallFocus(structuredJudgment?.movingLines || "");
   const settlementBoundary = buildDomainSpecificSettlementBoundary(q, structuredJudgment?.movingLines || "");
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
+  const timingProgression = structuredJudgment?.timingProgression || {};
+  const conflictRecheckLead = buildConflictPriorityRecheckLead({
+    question: q,
+    conflictPriority,
+    timingProgression,
+    movingLines: structuredJudgment?.movingLines || {},
+  });
 
   if (/分红|创业/u.test(q)) {
     if (unstableOpportunity) {
-      return "如果分红承接条件很快被补齐，比如拍板人明确、兑现时间坐实、预留资金落实、书面口径也补上，那这次“机会在、眼下接不住”的判断就要往更有利方向重看。";
+      return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}如果分红承接条件很快被补齐，比如拍板人明确、兑现时间坐实、预留资金落实、书面口径也补上，那这次“机会在、眼下接不住”的判断就要往更有利方向重看。`;
     }
     if (riseThenStall) {
-      return `${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}如果眼前推进后并没有再卡在规则、现金流或内部意见上，反而一路坐实，那这次“先起后挫”的判断就要往更顺方向修正。`;
+      return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}如果眼前推进后并没有再卡在规则、现金流或内部意见上，反而一路坐实，那这次“先起后挫”的判断就要往更顺方向修正。`;
     }
     if (unsettledResult) {
-      return `${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}如果原本停在口头的分红说法很快变成明确金额、书面口径、兑现时间和拍板结论，那这次“能谈未坐实”的判断就要更新。`;
+      return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}如果原本停在口头的分红说法很快变成明确金额、书面口径、兑现时间和拍板结论，那这次“能谈未坐实”的判断就要更新。`;
     }
-    return "如果对方很快给出清晰的分红口径、兑现时间和书面规则，而且不存在明显回避或反复，那这次“先谈规则才有结果”的判断就要往更有利方向重看。";
+    return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}如果对方很快给出清晰的分红口径、兑现时间和书面规则，而且不存在明显回避或反复，那这次“先谈规则才有结果”的判断就要往更有利方向重看。`;
   }
   if (/积分|落户/u.test(q)) {
     if (unstableOpportunity) {
-      return `${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果资格、材料、审核承接和流程衔接很快都补齐，原本最薄的那一层也站住了，那这次“机会在、眼下接不住”的判断就要往更乐观方向重看。`;
+      return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果资格、材料、审核承接和流程衔接很快都补齐，原本最薄的那一层也站住了，那这次“机会在、眼下接不住”的判断就要往更乐观方向重看。`;
     }
     if (riseThenStall) {
-      return `${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}${riseThenStallFocus.recheck ? `${riseThenStallFocus.recheck}；` : ""}${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果流程后面没有再卡在补件、审核或政策口径上，反而一路顺下去，那这次“先松后紧”的判断就要往更顺方向修正。`;
+      return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}${riseThenStallFocus.recheck ? `${riseThenStallFocus.recheck}；` : ""}${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果流程后面没有再卡在补件、审核或政策口径上，反而一路顺下去，那这次“先松后紧”的判断就要往更顺方向修正。`;
     }
     if (unsettledResult) {
-      return `${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}${unsettledFocus.recheck ? `${unsettledFocus.recheck}；` : ""}${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果原本只是口头反馈或初步受理，很快升级成受理编号、正式审核和批复节点，那这次“有松动但未坐实”的判断就要更新。`;
+      return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}${settlementBoundary.recheck ? `${settlementBoundary.recheck}；` : ""}${unsettledFocus.recheck ? `${unsettledFocus.recheck}；` : ""}${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果原本只是口头反馈或初步受理，很快升级成受理编号、正式审核和批复节点，那这次“有松动但未坐实”的判断就要更新。`;
     }
-    return `${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果你核对后发现材料早已齐全、审核节点也没有明显卡点，反而是分数已明显超过门槛，那这次“重点在材料和审核”的判断就要往更乐观方向修正。`;
+    return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}${dominantFollowthrough.recheckFocus ? `${dominantFollowthrough.recheckFocus}；` : ""}如果你核对后发现材料早已齐全、审核节点也没有明显卡点，反而是分数已明显超过门槛，那这次“重点在材料和审核”的判断就要往更乐观方向修正。`;
   }
   if (/集中办公|推迟|办公/u.test(q)) {
     return "如果很快出现正式延期通知、场地排期变动，或关键负责人明确表示计划要改，那这次“按原计划走”的判断就要立刻重看。";
@@ -2794,7 +3253,57 @@ export function buildRuleDrivenRecheckSignal({ question = "", type = "", mountin
   if (/六冲|旬空|月破|回头克/u.test(`${constraints} ${pairSummary}`)) {
     return "如果原本判断里的牵制项很快消失，或者出现了明确的反向助力信号，这次偏谨慎的判断就值得回头再看。";
   }
-  return "如果接下来出现与当前判断相反的明确信号，比如关键条件被快速坐实、阻力突然消失，建议回到这条卦重新校准判断。";
+  return `${conflictRecheckLead ? `${conflictRecheckLead} ` : ""}如果接下来出现与当前判断相反的明确信号，比如关键条件被快速坐实、阻力突然消失，建议回到这条卦重新校准判断。`;
+}
+
+function buildConflictPriorityActionLead({ question = "", conflictPriority = {}, timingProgression = {}, movingLines = {} } = {}) {
+  if (!conflictPriority || !conflictPriority.summary) {
+    return { actionLead: "", criteriaLead: "" };
+  }
+  const labels = inferQuestionSceneLabels(question);
+  const dominantTarget = movingLines?.dominantTarget || "";
+  const focus = dominantTarget === "shi"
+    ? labels.self
+    : dominantTarget === "ying"
+      ? labels.other
+      : labels.core;
+
+  if (Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return {
+      actionLead: `先按总裁决顺序，别急着整体推进，先核 ${conflictPriority.gates.join("、")} 这些资格层卡点在 ${focus} 这一侧有没有过门槛`,
+      criteriaLead: `优先不是看结果漂不漂亮，而是先确认 ${focus} 这一层有没有真过资格门槛`,
+    };
+  }
+
+  const timingTail = timingProgression?.summary
+    ? `，时间上再按${trimTrailingPunctuation(timingProgression.summary)}去排先后`
+    : "";
+
+  return {
+    actionLead: `先按总裁决顺序，先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis || "主导动线")} 去核 ${focus} 这一层，再分它现在停在节点还是已经往落地走${timingTail}`,
+    criteriaLead: `优先确认 ${focus} 这一层是真在往下承，还是只停在节点或表面推进`,
+  };
+}
+
+function buildConflictPriorityRecheckLead({ question = "", conflictPriority = {}, timingProgression = {}, movingLines = {} } = {}) {
+  if (!conflictPriority || !conflictPriority.summary) return "";
+  const labels = inferQuestionSceneLabels(question);
+  const dominantTarget = movingLines?.dominantTarget || "";
+  const focus = dominantTarget === "shi"
+    ? labels.self
+    : dominantTarget === "ying"
+      ? labels.other
+      : labels.core;
+
+  if (Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return `复核也先按总裁决顺序看：先别急着拿松动当结果，先看 ${conflictPriority.gates.join("、")} 这些资格层卡点在 ${focus} 这一侧有没有真解开。`;
+  }
+
+  if (timingProgression?.summary) {
+    return `复核也先按总裁决顺序看：先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis || "主导动线")} 看 ${focus} 这一层有没有继续往下承，再分它是只进节点，还是已经往最后落地走；时间上再按 ${trimTrailingPunctuation(timingProgression.summary)} 去校。`;
+  }
+
+  return `复核也先按总裁决顺序看：先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis || "主导动线")} 看 ${focus} 这一层有没有继续往下承，再分它是只进节点，还是已经往最后落地走。`;
 }
 
 export function buildRuleDrivenJudgmentNarrative({ question = "", type = "", mounting = null, structuredJudgment = null } = {}) {
@@ -2813,6 +3322,7 @@ export function buildRuleDrivenJudgmentNarrative({ question = "", type = "", mou
   const constraints = structuredJudgment?.constraints || [];
   const pairSummary = structuredJudgment?.pairSignals?.summary || "";
   const caseRuleSignals = structuredJudgment?.caseRuleSignals || {};
+  const conflictPriority = structuredJudgment?.conflictPriority || {};
   const primaryName = mounting?.primary?.name || "本卦";
   const changedName = mounting?.changed?.name || "变卦";
   const movingLabel = movingRows.length
@@ -2825,6 +3335,11 @@ export function buildRuleDrivenJudgmentNarrative({ question = "", type = "", mou
     structuredJudgment,
   }));
   const opening = `一、先定排卦背景。这次起卦得本卦 ${primaryName}，变卦 ${changedName}。${buildNarrativeHexagramContext(mounting)}${movingLabel === "无动爻" ? " 本卦无动爻，先以本卦原局审其旺衰与世应。" : ` 动爻落在 ${movingLabel}，这几爻就是这次卦里最先发声、最先起变化的地方。`}${buildNarrativeCalendarContext(mounting)}`;
+  const conflictAnchor = buildNarrativeConflictAnchor({
+    question: q,
+    conflictPriority,
+    movingLines: structuredJudgment?.movingLines || {},
+  });
 
   const yongshenFocus = hiddenCandidate
       ? `二、次取用神。围绕「${q}」这件事，先取 ${preferredYongshen} 为用神，但明爻不现，所以改从本宫首卦寻伏神。伏神落在 ${formatHiddenLabel(hiddenCandidate)}，${stripTrailingPeriod(describeHiddenState(hiddenCandidate))}。`
@@ -2874,7 +3389,7 @@ export function buildRuleDrivenJudgmentNarrative({ question = "", type = "", mou
   });
 
   const verdictLine = verdict ? `最后落断，${verdict}` : "";
-  const sectionOne = [opening].filter(Boolean).join(" ");
+  const sectionOne = [opening, conflictAnchor].filter(Boolean).join(" ");
   const sectionTwo = [yongshenFocus, yongshenReason, foundationalAnchor, roleChain, "白话说，这一段在讲【核心条件】。也就是你这次问题真正落在哪一层。用神取错，后面世应、动爻讲得再热闹，也很容易把整卦断偏。"] .filter(Boolean).join(" ");
   const sectionThree = [`三、再审世应、动变与生克主线。`, shiYing, moving, relation, strength, "白话说，这一段在讲【双方位置和主导动线】。也就是这件事到底先卡在你自己这边、对面那边，还是直接卡在问题核心上；谁先动、谁更受制、哪条线真在主导结果，都在这一段里看。"] .filter(Boolean).join(" ");
   const sectionFour = [`四、综合落断。`, landing, verdictLine, buildNarrativePlainVerdict({ question: q, verdict, isTimingQuestion, timingBasis, tendency })].filter(Boolean).join(" ");
@@ -3035,6 +3550,21 @@ function buildNarrativeFoundationAnchor({ chosenRow = null, hiddenCandidate = nu
   return "";
 }
 
+function buildNarrativeConflictAnchor({ question = "", conflictPriority = {}, movingLines = {} } = {}) {
+  if (!conflictPriority || !conflictPriority.summary) return "";
+  const labels = inferQuestionSceneLabels(question);
+  const target = movingLines?.dominantTarget || "";
+  const mainSide = target === "shi"
+    ? labels.self
+    : target === "ying"
+      ? labels.other
+      : labels.core;
+  if (Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return `这一步先按总裁决顺序看：先别急着谈最后结果，得先处理 ${conflictPriority.gates.join("、")} 这些资格层卡点；卡点没解开前，后面哪怕有松动、有点月，也只先算过程信号。白话说，这一段是在先分【有没有资格谈结果】。放到你的问题里，就是先看 ${mainSide} 这一层能不能过门槛，再谈后面成不成。`;
+  }
+  return `这一步先按总裁决顺序看：资格层眼下不算最硬的卡点，所以先顺 ${trimTrailingPunctuation(conflictPriority.dominantAxis || "主导动线")} 往下看，再分它停在节点还是已经往落地走。白话说，这一段是在先分【哪条线真在主导】。放到你的问题里，就是先抓 ${mainSide} 这一层，不被旁边更热闹的波动带跑。`;
+}
+
 function buildNarrativeSupportConstraint(supports = [], constraints = []) {
   const leadSupports = (supports || []).slice(0, 2);
   const leadConstraints = (constraints || []).slice(0, 2);
@@ -3119,9 +3649,25 @@ function buildNarrativeLanding({ question = "", type = "", isTimingQuestion = fa
   return `顺着卦往下落，围绕「${question}」这件事，先不要急着只看结果，而要先把最关键的用神、世应和动爻信号看清。`;
 }
 
+function buildConflictPriorityPlainExplanation(conflictPriority = {}, question = "", movingLines = "") {
+  if (!conflictPriority || (!conflictPriority.summary && !conflictPriority.dominantAxis)) return "";
+  const labels = inferQuestionSceneLabels(question);
+  const dominantTarget = movingLines?.dominantTarget || "";
+  const sideText = dominantTarget === "shi"
+    ? labels.self
+    : dominantTarget === "ying"
+      ? labels.other
+      : labels.core;
+  if (Array.isArray(conflictPriority.gates) && conflictPriority.gates.length) {
+    return `白话说，先别急着谈最后成不成，眼下得先把 ${conflictPriority.gates.join("、")} 这些卡点解开，再看 ${sideText} 这一层到底能不能顺着往下承。`;
+  }
+  return `白话说，这一卦不能先看热闹信号，而是要先抓 ${sideText} 这条主线，再分它现在停在节点，还是已经开始往最后落地走。`;
+}
+
 function buildNarrativePlainVerdict({ question = "", verdict = "", isTimingQuestion = false, timingBasis = "", tendency = "" } = {}) {
   const plain = isTimingQuestion
     ? inferTimingPlainExplanation({
+        question,
         conclusion: verdict,
         basis: timingBasis,
         outcome: inferTimingOutcome(verdict),
@@ -3198,13 +3744,14 @@ function polishTimingBasisForLead(text) {
     .trim();
 }
 
-function rewriteTimingLeadVerdict(conclusion, basis) {
+function rewriteTimingLeadVerdict(question, conclusion, basis) {
   const normalizedConclusion = String(conclusion || "").trim();
   const normalizedBasis = polishTimingBasisForLead(basis);
   const outcome = inferTimingOutcome(normalizedConclusion);
   const timeHint = inferTimingHint(`${normalizedConclusion} ${normalizedBasis}`);
   const keyPoint = inferTimingKeyPoint(normalizedBasis);
   const plainExplanation = inferTimingPlainExplanation({
+    question,
     conclusion: normalizedConclusion,
     basis: normalizedBasis,
     outcome,
@@ -3284,47 +3831,48 @@ function inferGeneralOutcome(text) {
   return value;
 }
 
-function inferGeneralPlainExplanation({ question = "", conclusion = "", outcome = "", keyPoint = "", signal = "" } = {}) {
+function inferGeneralPlainExplanation({ question = "", conclusion = "", basis = "", outcome = "", keyPoint = "", signal = "" } = {}) {
   const source = `${outcome} ${conclusion}`.trim();
   if (!source) return "";
+  const conflictLead = inferConflictPriorityPlainLead(question, basis, signal);
   if (/会裁员|会被裁|会优化|会裁撤/u.test(source)) {
-    return "这卦更像公司或流程端会先动，后面人事调整真的有可能落到人头上，不适合当成只是风声";
+    return [conflictLead, "这卦更像公司或流程端会先动，后面人事调整真的有可能落到人头上，不适合当成只是风声"].filter(Boolean).join(" ");
   }
   if (/不会裁员|不会被裁|不会优化|不会裁撤|不会直接落到裁员名单/u.test(source)) {
-    return "这卦更像暂时还不会真的落到裁员名单上，眼下别先把自己吓到";
+    return [conflictLead, "这卦更像暂时还不会真的落到裁员名单上，眼下别先把自己吓到"].filter(Boolean).join(" ");
   }
   if (/还不能直接断成一定会裁员/u.test(source)) {
-    return "这卦是在说风声和压力已经露出来了，但还没走到正式名单那一步，先别把传闻直接听成定局";
+    return [conflictLead, "这卦是在说风声和压力已经露出来了，但还没走到正式名单那一步，先别把传闻直接听成定局"].filter(Boolean).join(" ");
   }
   if (/不成/u.test(source)) {
-    return "这不是说一点机会都没有，而是说眼下最关键的那层条件还撑不住，先别往成局上想得太满";
+    return [conflictLead, "这不是说一点机会都没有，而是说眼下最关键的那层条件还撑不住，先别往成局上想得太满"].filter(Boolean).join(" ");
   }
   if (/能成/u.test(source)) {
-    return "这卦不是空乐观，而是在说关键条件有机会逐步站稳，只要后面别自己把节奏弄乱";
+    return [conflictLead, "这卦不是空乐观，而是在说关键条件有机会逐步站稳，只要后面别自己把节奏弄乱"].filter(Boolean).join(" ");
   }
   if (/不适合马上换工作/u.test(source)) {
-    return "这不是劝你一直别动，而是说现在硬跳风险偏大，更适合先探机会、再决定走不走";
+    return [conflictLead, "这不是劝你一直别动，而是说现在硬跳风险偏大，更适合先探机会、再决定走不走"].filter(Boolean).join(" ");
   }
   if (/适合换工作/u.test(source)) {
-    return "这卦更像可以动，但不是闭眼裸辞，先把岗位、收入和退路摸实再动更顺";
+    return [conflictLead, "这卦更像可以动，但不是闭眼裸辞，先把岗位、收入和退路摸实再动更顺"].filter(Boolean).join(" ");
   }
   if (/现在能谈，但还没坐实|有松动，但还没坐实/u.test(source)) {
-    return "意思就是眼前已经有点动静了，但还停在口头、意向或阶段性推进，离真正落地还差一层";
+    return [conflictLead, "意思就是眼前已经有点动静了，但还停在口头、意向或阶段性推进，离真正落地还差一层"].filter(Boolean).join(" ");
   }
   if (/眼下会先有动静，但后面还会卡|先有推进，但后面还会卡/u.test(source)) {
-    return "意思就是前面会先热一下、推一下，但别把这一波热度当成最后一定成，后面还有卡口";
+    return [conflictLead, "意思就是前面会先热一下、推一下，但别把这一波热度当成最后一定成，后面还有卡口"].filter(Boolean).join(" ");
   }
   if (/不是没机会，但眼下未必接得住|不是完全没有机会，但眼下还接不住/u.test(source)) {
-    return "意思不是没戏，而是机会来了以后，你这边、对面那边，或者核心条件那边还未必承得住";
+    return [conflictLead, "意思不是没戏，而是机会来了以后，你这边、对面那边，或者核心条件那边还未必承得住"].filter(Boolean).join(" ");
   }
   const explicitPlain = inferQuestionSpecificPlainExplanation(question, source);
   if (explicitPlain) {
-    return explicitPlain;
+    return [conflictLead, explicitPlain].filter(Boolean).join(" ");
   }
   if (keyPoint || signal) {
-    return "这卦重点不是空谈好坏，而是先把最卡的那一层和最先起变化的那一侧看明白";
+    return [conflictLead, "这卦重点不是空谈好坏，而是先把最卡的那一层和最先起变化的那一侧看明白"].filter(Boolean).join(" ");
   }
-  return "";
+  return conflictLead || "";
 }
 
 function inferQuestionSpecificPlainExplanation(question = "", source = "") {
@@ -3407,21 +3955,49 @@ function buildGenericQuestionUnsettledOutcome(question = "") {
   return "";
 }
 
-function inferTimingPlainExplanation({ conclusion = "", basis = "", outcome = "", timeHint = "", keyPoint = "" } = {}) {
+function inferTimingPlainExplanation({ question = "", conclusion = "", basis = "", outcome = "", timeHint = "", keyPoint = "" } = {}) {
   const source = `${outcome} ${conclusion} ${basis}`.trim();
   if (!source) return "";
+  const conflictLead = inferConflictPriorityPlainLead(question, basis, "");
   if (/不会马上获批|短期内还不会获批|眼前不会获批/u.test(source)) {
-    return "意思不是彻底没戏，而是前面的空破、压伏或流程卡点还没解开，眼下还到不了真正批下来那一步";
+    return [conflictLead, "意思不是彻底没戏，而是前面的空破、压伏或流程卡点还没解开，眼下还到不了真正批下来那一步"].filter(Boolean).join(" ");
   }
   if (/会获批|见批复/u.test(source) && /还不能把月份坐实|只能先当参考/u.test(source)) {
-    return "意思是后面大方向还有机会，但现在只能先看到一个大概时间窗，不能把某个月说得太死";
+    return [conflictLead, "意思是后面大方向还有机会，但现在只能先看到一个大概时间窗，不能把某个月说得太死"].filter(Boolean).join(" ");
   }
   if (/更像在.+前后获批|更像在.+前后见结果/u.test(source)) {
-    return "意思是卦里已经露出一个更像落地的时间点，但前面那些过程里的动静不一定就是最后结果";
+    return [conflictLead, "意思是卦里已经露出一个更像落地的时间点，但前面那些过程里的动静不一定就是最后结果"].filter(Boolean).join(" ");
   }
   if (timeHint || keyPoint) {
-    return "时间题要先分清眼前是在走过程，还是已经走到真正落地的时点，不能一见动爻就把月份钉死";
+    return [conflictLead, "时间题要先分清眼前是在走过程，还是已经走到真正落地的时点，不能一见动爻就把月份钉死"].filter(Boolean).join(" ");
   }
+  return conflictLead || "";
+}
+
+function inferConflictPriorityPlainLead(question = "", basis = "", signal = "") {
+  const text = `${basis} ${signal}`.trim();
+  if (!text) return "";
+  const labels = inferQuestionSceneLabels(question);
+  const sideHints = [
+    { pattern: /变化会先压到自己这一侧|主导线先压在自己这一侧/u, text: labels.self },
+    { pattern: /变化会先从对面、对象或流程端起|主导线先从对面、对象或流程端起/u, text: labels.other },
+    { pattern: /主导线直接碰到用神|直接碰到用神|变化会先落到问题核心/u, text: labels.core },
+  ];
+  const focus = sideHints.find((item) => item.pattern.test(text))?.text || labels.core;
+
+  const gatesMatch = text.match(/总裁决先看：这卦眼下还带\s*([^。；]+?)\s*这些资格层卡点/u);
+  if (gatesMatch?.[1]) {
+    return `先别急着把眼前动静当成最后结果，先看${focus}这层能不能过 ${gatesMatch[1]} 这道门槛。`;
+  }
+
+  if (/总裁决先看/u.test(text) && /主导动线|哪条线真在主导/u.test(text)) {
+    return `先别被表面热闹带跑，眼下更该先抓 ${focus} 这条主线，再分它只是走到节点，还是已经往最后落地走。`;
+  }
+
+  if (/正式节点|最后落地|受理编号|正式审核|书面口径|拍板节点|明确分工|继续承接|稳定态度/u.test(text)) {
+    return `先别把眼前的受理、拍板、安排或继续承接直接当成已经成了，先分清现在只是进了节点，还是已经真往最后落地走。`;
+  }
+
   return "";
 }
 

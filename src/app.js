@@ -1,4 +1,4 @@
-import { buildReadingFollowUpReply, buildReadingFollowUpWelcome, createDemoCase } from "./lib/agent.js";
+import { buildReadingFollowUpReply, buildReadingFollowUpWelcome } from "./lib/agent.js";
 import {
   createAdminBackup,
   fetchAdminBackups,
@@ -50,7 +50,7 @@ import {
 const navButtons = document.querySelectorAll(".nav button");
 const views = document.querySelectorAll(".view");
 const questionInput = document.getElementById("question");
-let currentCase = loadJSON(STORAGE_KEYS.current, null) || createDemoCase();
+let currentCase = loadJSON(STORAGE_KEYS.current, null) || null;
 let currentProvider = readStoredUiPreferences().providerMode === LLM_PROVIDER.remoteApi ? LLM_PROVIDER.remoteApi : LLM_PROVIDER.localRules;
 let selectedRemoteModel = loadJSON(STORAGE_KEYS.remoteModel, "deepseek-v4-flash") || "deepseek-v4-flash";
 let pendingRepeatCase = null;
@@ -408,13 +408,16 @@ function setAuthMode(mode) {
 async function reloadUserScopedState({ toastMessage = "" } = {}) {
   if (canPersistCaseData()) {
     await hydrateStorageFromServer();
-    currentCase = loadJSON(STORAGE_KEYS.current, null) || createDemoCase();
+    currentCase = loadJSON(STORAGE_KEYS.current, null) || null;
   } else {
     clearAnonymousTransientStorage();
-    currentCase = createDemoCase();
+    currentCase = null;
   }
   selectedRemoteModel = loadJSON(STORAGE_KEYS.remoteModel, selectedRemoteModel) || "deepseek-v4-flash";
-  questionInput.value = currentCase?.clarifiedQuestion || currentCase?.question || questionInput.value;
+  questionInput.value = currentCase?.clarifiedQuestion || currentCase?.question || "";
+  if (!currentCase) {
+    clearOriginalQuestion();
+  }
   renderReading(currentCase);
   await refreshHistory({ preferLocal: true, quiet: true });
   await renderLibrary();
@@ -1320,7 +1323,105 @@ function bindSourceButtons(sources) {
   });
 }
 
+function toggleReadingEmptyState(isEmpty) {
+  const emptyState = document.getElementById("readingEmptyState");
+  const contentLayout = document.getElementById("readingContentLayout");
+  if (emptyState) {
+    emptyState.hidden = !isEmpty;
+  }
+  if (contentLayout) {
+    contentLayout.hidden = isEmpty;
+  }
+}
+
+function renderEmptyReadingState() {
+  currentCase = null;
+  toggleReadingEmptyState(true);
+  renderReviewForm(null);
+  document.getElementById("readingQuestion").textContent = "还没有起卦结果";
+  document.getElementById("originalQuestionRow").hidden = true;
+  document.getElementById("readingClarifySource").textContent = "待起卦";
+  document.getElementById("primaryHexagram").textContent = "待起卦";
+  document.getElementById("changedHexagram").textContent = "待起卦";
+  document.getElementById("movingLines").textContent = "待起卦";
+  document.getElementById("readingInterpretSource").textContent = "待起卦";
+  document.getElementById("readingRetrievalStrategy").textContent = "待起卦";
+  document.getElementById("readingPalace").textContent = "待装卦";
+  document.getElementById("readingMonthBuild").textContent = "未记录";
+  document.getElementById("readingDayXunkong").textContent = "未记录";
+  document.getElementById("readingYongshen").textContent = "待判断";
+  document.getElementById("readingYongshenTarget").textContent = "待判断";
+  document.getElementById("readingTendency").textContent = "待判断";
+  document.getElementById("castTime").textContent = "起卦时间：待起卦";
+  renderParagraphBlock("plainConclusionText", "", "请先定问并完成一次起卦，这里会先用大白话给出明确结论。");
+  document.getElementById("resultBasisText").hidden = false;
+  renderParagraphBlock("resultBasisText", "", "起卦完成后，这里会把用神、世应、动爻和应期信号翻成你能直接看懂的依据。");
+  document.getElementById("conclusionOutcomeTitle").textContent = "1. 结果判断";
+  renderParagraphBlock("conclusionOutcomeText", "", "起卦后，这里会先明确回答这件事更像会、不会，还是眼下还不能断死。");
+  renderParagraphBlock("conclusionPressureText", "", "然后会继续说清推进过程中真正卡在哪一层、哪一侧。");
+  renderParagraphBlock("conclusionStateText", "", "再把术语翻成大白话，说清它现在只是有松动，还是已经进了正式节点。");
+  renderParagraphBlock("conclusionAdviceText", "", "最后会给出接下来最值得先做、先盯、先复核的动作。");
+  renderParagraphBlock("meaningForYouText", "", "这里会把卦里的术语翻成你正在问的那件事里的现实含义。");
+  renderParagraphBlock("castingOverviewText", "", "起卦时间、月建日辰、旬空、本卦和变卦信息会先在这里汇总。");
+  renderParagraphBlock("coreAnalysisYongshenText", "", "这里会先说明这类问题为什么取这个用神。");
+  renderParagraphBlock("coreAnalysisStrengthText", "", "这里会继续判断用神眼下是得力、受制，还是只是看起来有动静。");
+  renderParagraphBlock("coreAnalysisShiYingText", "", "这里会分清哪一侧先动、哪一侧先卡，哪条动线真在主导结果。");
+  renderParagraphBlock("coreAnalysisTrendText", "", "最后会判断这卦整体是在往坐实上推，还是只让过程先热起来。");
+  document.getElementById("processPaiguaText").textContent = "先根据六次起卦结果排出本卦、变卦和动爻，确定这次卦的基本骨架。";
+  document.getElementById("processYongshenText").textContent = "再看这类问题最该取什么为用神，以及为什么这样取。";
+  document.getElementById("processMovingText").textContent = "再分清世应和动爻的主次，看哪一侧真在推动结果。";
+  document.getElementById("processJudgmentText").textContent = "最后把用神、旺衰、动变和现实问题串成完整判断链。";
+  renderParagraphBlock("judgmentNarrativeText", "", "起卦后，这里会用更专业的断语把整条判断链串起来。");
+  document.getElementById("judgmentYongshenText").textContent = "先看这次到底取什么为用神，以及它落在哪一爻。";
+  document.getElementById("judgmentYuanshenText").textContent = "再看有没有生扶用神的助力。";
+  document.getElementById("judgmentJishenText").textContent = "再看忌神会不会直接压住结果。";
+  document.getElementById("judgmentChoushenText").textContent = "仇神更多像消耗点，要看它会不会拖慢节奏。";
+  document.getElementById("judgmentShiYingText").textContent = "世应会告诉你自己与对象、流程端各自站在什么位置。";
+  document.getElementById("judgmentMovingLineText").textContent = "动爻会告诉你这件事最明显的变化点落在哪里。";
+  document.getElementById("judgmentTendencyText").textContent = "综合用神、世应、动爻和月日关系后，才会判断这件事眼下偏有利、偏受阻，还是仍在拉扯。";
+  document.getElementById("lineText").textContent = "起卦后这里会显示六爻结果。";
+  document.getElementById("classicText").hidden = !classicExpanded;
+  document.getElementById("toggleClassicText").textContent = classicExpanded ? "收起卦辞 / 象辞 / 动爻" : "查看卦辞 / 象辞 / 动爻";
+  document.getElementById("judgmentText").textContent = "起卦后，这里会展示对应卦辞。";
+  document.getElementById("imageText").textContent = "起卦后，这里会展示对应象辞。";
+  document.getElementById("movingText").textContent = "起卦后，这里会展示动爻相关内容。";
+  renderParagraphBlock("interpretationText", "", "完成一次起卦后，这里会把整条解读写成更完整的分析文。");
+  document.getElementById("actionInput").value = "";
+  document.getElementById("criteriaInput").value = "";
+  document.getElementById("recheckInput").value = "";
+  document.getElementById("actionMeta").textContent = "起卦并保存行动后，系统会在这里提示建议复盘时间。";
+  document.getElementById("mountingPrimaryTitle").textContent = "本卦装卦 · 待起卦";
+  document.getElementById("mountingPrimaryMeta").textContent = "待装卦";
+  document.getElementById("mountingChangedTitle").textContent = "变卦装卦 · 待起卦";
+  document.getElementById("mountingChangedMeta").textContent = "待装卦";
+  document.getElementById("mountingPrimaryRows").innerHTML = "";
+  document.getElementById("mountingChangedRows").innerHTML = "";
+  const safetyCard = document.getElementById("safetyCard");
+  const safetyTitle = document.getElementById("safetyTitle");
+  const safetyNoticeText = document.getElementById("safetyNoticeText");
+  const safetyBulletList = document.getElementById("safetyBulletList");
+  if (safetyCard && safetyTitle && safetyNoticeText && safetyBulletList) {
+    safetyCard.classList.remove("high-risk");
+    safetyTitle.textContent = "提醒与边界";
+    safetyNoticeText.textContent = "本解读适合作为自我反思参考，不构成职业、投资、法律或心理咨询建议。重大决定建议结合现实信息和专业意见。";
+    safetyBulletList.innerHTML = "";
+    safetyBulletList.hidden = true;
+  }
+  renderHexagramBoard("resultPrimaryHexagram", []);
+  renderHexagramBoard("resultChangedHexagram", []);
+  renderHexagram("previewHexagram", []);
+  activeSourceIndex = -1;
+  renderSourceList([]);
+  document.getElementById("coachList").innerHTML = '<div class="coach"><strong>还没有这次卦的行动追问</strong><p>先完成一次定问和起卦，这里才会开始生成更贴这条卦的教练式追问。</p></div>';
+  renderFollowUpThread(null);
+}
+
 function renderReading(record) {
+  if (!record) {
+    renderEmptyReadingState();
+    return;
+  }
+  toggleReadingEmptyState(false);
   currentCase = ensureCaseTracking(record);
   ensureFollowUpThread(currentCase);
   if (canPersistCaseData()) {
@@ -1666,7 +1767,7 @@ function renderFollowUpThread(record) {
   const latestAnswerEl = document.getElementById("followupLatestAnswer");
   const latestMetaEl = document.getElementById("followupLatestMeta");
   if (!threadEl || !quickEl || !metaEl) return;
-  const thread = ensureFollowUpThread(record);
+  const thread = record ? ensureFollowUpThread(record) : [];
   threadEl.innerHTML = "";
 
   if (!thread.length) {
@@ -2902,6 +3003,10 @@ document.getElementById("saveDraft").addEventListener("click", () => {
 });
 
 document.getElementById("saveAction").addEventListener("click", () => {
+  if (!currentCase) {
+    showToast("先完成一次起卦，再保存行动实验。");
+    return;
+  }
   currentCase.action = document.getElementById("actionInput").value.trim();
   currentCase.criteria = document.getElementById("criteriaInput").value.trim();
   currentCase.recheckSignal = document.getElementById("recheckInput").value.trim();
@@ -2921,6 +3026,10 @@ document.getElementById("saveAction").addEventListener("click", () => {
 });
 
 document.getElementById("saveReview").addEventListener("click", () => {
+  if (!currentCase) {
+    showToast("先完成一次起卦，再填写复盘。");
+    return;
+  }
   currentCase.review = {
     actualOutcome: document.getElementById("actualOutcome").value.trim(),
     helpfulPart: document.getElementById("helpfulPart").value.trim(),
@@ -3193,7 +3302,7 @@ async function initializeApp() {
     currentCase = loadJSON(STORAGE_KEYS.current, null) || currentCase;
   } else {
     clearAnonymousTransientStorage();
-    currentCase = createDemoCase();
+    currentCase = null;
   }
   selectedRemoteModel = loadJSON(STORAGE_KEYS.remoteModel, selectedRemoteModel) || "deepseek-v4-flash";
   const uiSession = readStoredUiSession();

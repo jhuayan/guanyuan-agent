@@ -202,6 +202,16 @@ export const LIUYAO_CASE_INDEX = [
     weight: 9,
   },
   {
+    id: "case-approval-formal-node-not-final-approval",
+    domains: ["approval", "examples"],
+    title: "进审核节点不等于最后批复",
+    cue: "受理、正式审核、窗口松口、还没批下",
+    lesson:
+      "审批卦例里，窗口松口、进入受理或正式审核，只说明事情进了节点，不等于已经批下；若父母爻仍受牵制、用神未实，结果常停在流程推进，最后批复还要另看。",
+    source: "王虎应老师问答录.doc",
+    weight: 10,
+  },
+  {
     id: "case-examples-confirm-leading-signal-first",
     domains: ["examples"],
     title: "卦例先抓主导信号",
@@ -270,6 +280,26 @@ export const LIUYAO_CASE_INDEX = [
       "卦例里世应相生相合，只说明双方有谈拢或靠近的基础；若用神仍空破、伏而不透，结果往往停在口头或意向，未必已经坐实。",
     source: "朱辰彬内部讲座六爻实战古筮真诠实战（728页）.pdf",
     weight: 8,
+  },
+  {
+    id: "case-wealth-formal-node-not-final-payout",
+    domains: ["wealth", "examples"],
+    title: "进拍板节点不等于已经兑现",
+    cue: "书面口径、拍板、分红要发、还没落袋",
+    lesson:
+      "财题卦例里，出现书面口径、拍板意向或内部通过，不等于钱已经到手；若妻财仍受兄弟分利、父母手续或兑现条件牵制，结果常停在能谈、能算，未必已经落袋。",
+    source: "六爻分类预测断语（王虎应）.txt",
+    weight: 10,
+  },
+  {
+    id: "case-project-node-not-final-landing",
+    domains: ["project", "relationship", "examples"],
+    title: "进承接节点不等于已经落地稳住",
+    cue: "明确分工、继续承接、明确安排、还没真正落地",
+    lesson:
+      "项目与感情卦例里，出现明确分工、继续承接、明确安排或态度松动，只说明事情进了下一节点，不等于已经真正落地或稳住；还要再看资源、责任、现实安排能否持续跟上。",
+    source: "王虎应－六爻卦例说真（整理）.doc",
+    weight: 10,
   },
   {
     id: "case-career-move-can-succeed-but-not-immediate-resign",

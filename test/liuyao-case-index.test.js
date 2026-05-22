@@ -77,3 +77,29 @@ test("selects example conflict lessons for rule-collision questions", () => {
   assert.ok(entries.some((entry) => entry.title.includes("主导信号") || entry.title.includes("前后打架先回用神生克链")));
   assert.ok(entries.some((entry) => entry.title.includes("旺相逢空") || entry.title.includes("月破先弱后复")));
 });
+
+test("selects formal-node versus final-landing case lessons for approval and wealth questions", () => {
+  const approvalEntries = selectCaseIndex({
+    question: "这个落户现在已经受理了，但最后到底什么时候能批下来？",
+    type: "审批",
+    limit: 4,
+  });
+  const wealthEntries = selectCaseIndex({
+    question: "分红现在已经说要发了，但到底什么时候能真正到账？",
+    type: "财务",
+    limit: 4,
+  });
+
+  assert.ok(approvalEntries.some((entry) => entry.title.includes("进审核节点不等于最后批复") || entry.title.includes("文书坐实")));
+  assert.ok(wealthEntries.some((entry) => entry.title.includes("进拍板节点不等于已经兑现") || entry.title.includes("见财不等于落袋")));
+});
+
+test("derives project landing-stage rules from selected case memories", () => {
+  const rules = deriveCaseRules({
+    question: "这个合作项目现在已经谈到明确分工了，后面到底能不能真正落地？",
+    type: "事业",
+    limit: 4,
+  });
+
+  assert.ok(rules.some((rule) => /进承接节点不等于已经落地|项目合作常卡在兄弟阻力/.test(rule.title)));
+});

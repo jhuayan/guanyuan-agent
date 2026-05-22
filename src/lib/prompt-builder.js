@@ -128,6 +128,8 @@ function developerPrompt() {
     "source_basis 里的 source_id 必须来自 retrieved_sources.id；summary 不能只写标题，必须写出这条资料里与你判断相关的具体点。",
     "如果 retrieved_sources 中带有 matched_terms、library_tier、core_role，请把这些信息吸收进判断，但不要原样机械复述字段名。",
     "如果提供了 handbook_guidance，请把它当作断卦顺序提示：先围绕 preferred_yongshen，再看旺衰、动静、世应与场景规则，不要只做泛泛总结。",
+    "如果提供了 handbook_guidance.timing_progression，请把它当作应期优先级手册：先分正式节点和最终落地，再按硬信号与点月顺序判断，不要把节点月直接写成最后结果月。",
+    "如果提供了 handbook_guidance.conflict_priority，请把它当作多信号冲突时的总裁决顺序：先看有没有资格谈结果，再分谁在主导，再分节点与落地，最后才谈时间。",
     "如果提供了 handbook_guidance.knowledge_cards，请把它当作已经内化过的知识卡片。优先吸收其中的断法句，而不是临时发明一套说法。",
     "如果某些 knowledge_cards 带有 learned_from_cases=true，说明它们是从类似卦例里沉淀出来的稳定教训；优先把它们当成经验校验，而不是孤立材料句子。",
     "如果提供了 handbook_guidance.knowledge_focus_order，请把它当作这次断卦最该先后展开的知识域顺序。",
@@ -138,7 +140,7 @@ function developerPrompt() {
     "如果提供了 liuyao_mounting，请把它当作已经装好的卦。divination_process 必须明确使用其中的月建、日辰旬空、世应、动爻、用神落点，不要只复述卦名。",
     "如果提供了 mounting_judgment，请把它当作已经整理好的断卦判断骨架。优先围绕其中的 用神 / 元神 / 忌神 / 仇神 去组织 yongshen_focus 和 judgment_path。",
     "如果提供了 judgment_narrative，请把它当作这一次卦的断语草案。interpretation 和 divination_process 要优先沿着这条判断链展开，而不是另起一套教学式说明。",
-    "如果提供了 structured_judgment，请把它当作结构化判断结果。优先吸收其中的 世应关系、动爻重点、助力项、牵制项、structured_judgment.case_signals、structured_judgment.case_rule_signals 和 初步倾向。",
+    "如果提供了 structured_judgment，请把它当作结构化判断结果。优先吸收其中的 世应关系、动爻重点、助力项、牵制项、structured_judgment.conflict_priority、structured_judgment.timing_progression、structured_judgment.stage_progression、structured_judgment.case_signals、structured_judgment.case_rule_signals 和 初步倾向。",
     "如果提供了 retrieval_strategy 和 retrieval_profile，请把它理解为资料进入场的方式说明：core-first 表示核心资料优先，full-library 表示全库检索对比。",
     "不要使用“必然”“一定”“注定”等绝对化表达。",
     "资料不足时要说明依据有限，不要编造典故或规则。",
@@ -172,6 +174,10 @@ function userPrompt(context) {
         "如果提供了资料来源，请先吸收 retrieved_sources.excerpt 里的具体信息，再形成判断。source_basis 不要只列标题，要概括这些资料里与你判断有关的具体点。",
       handbook_requirement:
         "如果提供了 handbook_guidance，请把它当作分析顺序提示，而不是装饰信息。优先围绕 preferred_yongshen、strength_checks 和 scenario_focus 组织判断。",
+      handbook_timing_requirement:
+        "如果提供了 handbook_guidance.timing_progression，请优先用它来区分：这次是在报正式节点，还是在报最终落地；没有解锁信号时，不把点月直接写成最后结果月。",
+      handbook_conflict_requirement:
+        "如果提供了 handbook_guidance.conflict_priority，请先按它分清：现在有没有资格谈结果、谁在主导、这是节点还是落地，最后再谈时间与成败。",
       knowledge_card_requirement:
         "如果提供了 handbook_guidance.knowledge_cards，请优先吸收这些知识卡片里的断法句，把它们自然转成这一次卦的判断链，不要原样照抄字段名。若某张卡 learned_from_cases=true，要把它当作类似卦例反复出现的经验教训。",
       knowledge_focus_requirement:
@@ -189,7 +195,7 @@ function userPrompt(context) {
       judgment_narrative_requirement:
         "如果提供了 judgment_narrative，请把它当作这一次卦的断语草案。优先沿着它的顺序写，不要把结果改写成讲义口气。",
       structured_judgment_requirement:
-        "如果提供了 structured_judgment，请优先参考 tendency、supports、constraints、shi_ying、structured_judgment.case_signals 和 structured_judgment.case_rule_signals。它们可以帮助你把结论写得更像断卦，而不是空泛建议。",
+        "如果提供了 structured_judgment，请优先参考 tendency、supports、constraints、shi_ying、structured_judgment.conflict_priority、structured_judgment.timing_progression、structured_judgment.stage_progression、structured_judgment.case_signals 和 structured_judgment.case_rule_signals。它们可以帮助你把结论写得更像断卦，而不是空泛建议。",
       retrieval_requirement:
         "如果提供了 retrieval_strategy，请意识到这次资料是按某种检索策略进入场的；不要忽略 core-first 与 full-library 的差异。",
       context,
@@ -321,6 +327,9 @@ function serializeStructuredJudgment(judgment) {
     shi_ying: judgment.shiYing || null,
     moving_lines: judgment.movingLines || null,
     pair_signals: judgment.pairSignals || null,
+    conflict_priority: judgment.conflictPriority || null,
+    timing_progression: judgment.timingProgression || null,
+    stage_progression: judgment.stageProgression || null,
     case_signals: judgment.caseSignals || null,
     case_rule_signals: judgment.caseRuleSignals || null,
     supports: judgment.supports || [],

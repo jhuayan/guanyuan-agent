@@ -48,6 +48,7 @@ test("creates a structured local reading", () => {
   assert.match(reading.conclusionSections.processPressure, /关键|卡点|承接|结果/u);
   assert.match(reading.conclusionSections.currentState, /放到|这件事上/u);
   assert.match(reading.conclusionSections.rhythmAdvice, /建议上|先做这一步|复核|验证/u);
+  assert.match(reading.resultBasis, /总裁决先看/u);
   assert.match(reading.divinationProcess.yongshenFocus, /用神|世爻|应爻/);
   assert.match(reading.divinationProcess.judgmentPath, /得力|世应|动静/);
   assert.match(reading.mountingJudgment.yongshen, /用神|落在/);
@@ -58,12 +59,42 @@ test("creates a structured local reading", () => {
   assert.match(reading.judgmentNarrative, /一、先定排卦背景|二、次取用神|三、再审世应、动变与生克主线|四、综合落断/);
   assert.match(reading.judgmentNarrative, /元神|忌神|仇神|月建|日辰|旬空/);
   assert.match(reading.judgmentNarrative, /白话说/u);
+  assert.match(reading.judgmentNarrative, /有没有资格谈结果|哪条线真在主导/u);
   assert.match(reading.judgmentNarrative, /【时间背景】|【核心条件】|【双方位置和主导动线】|【最后结果和落地方向】/u);
   assert.match(reading.structuredJudgment.tendency.level, /偏有利|偏受阻|拉扯中/);
   assert.match(reading.structuredJudgment.shiYing.summary, /世爻|应爻/);
   assert.equal(reading.coaching[0].title, "先看事实");
   assert.match(reading.coaching[0].body, /最需要补齐的一个现实事实/);
   assert.equal(reading.classicalText.judgment, "本卦卦辞待补充，可先参考卦象结构和个人资料库。");
+});
+
+test("surfaces conflict-priority order in result basis, narrative, and conclusion sections", () => {
+  const reading = createReading({
+    question: "这个项目现在到底先看结果、先看过程，还是先看哪条线主导？",
+    type: "事业",
+    lines: [6, 6, 6, 6, 7, 7],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  assert.match(reading.resultBasis, /总裁决先看/u);
+  assert.match(reading.resultBasis, /资格层|主导动线|最后结果/u);
+  assert.match(reading.judgmentNarrative, /总裁决顺序|有没有资格谈结果|哪条线真在主导/u);
+  assert.match(reading.conclusionSections.processPressure, /总裁决顺序上/u);
+  assert.match(reading.divinationProcess.coreAnalysisYongshenPick, /总裁决顺序|资格谈结果|资格层/u);
+  assert.match(reading.divinationProcess.coreAnalysisShiYingMoving, /总裁决顺序|哪条线真在主导|主导/u);
+  assert.match(reading.divinationProcess.coreAnalysisTrend, /总裁决顺序|节点|落地|应期/u);
+});
+
+test("surfaces conflict-priority plain lead in lead verdict for non-timing questions", () => {
+  const reading = createReading({
+    question: "这个项目能不能成？",
+    type: "事业",
+    lines: [6, 6, 6, 6, 7, 7],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  assert.match(reading.leadVerdict, /先别急着把眼前动静当成最后结果|先别被表面热闹带跑/u);
+  assert.match(reading.leadVerdict, /节点|落地|主线/u);
 });
 
 test("builds a grounded follow-up welcome for the current reading", () => {
@@ -97,6 +128,7 @@ test("builds multi-turn follow-up replies grounded in the current reading", () =
     ],
   });
   assert.match(whyReply, /判断链|应期|先取|用神|动爻|世爻|应爻/u);
+  assert.match(whyReply, /先按总裁决顺序看/u);
 
   const actionReply = buildReadingFollowUpReply({
     record: reading,
@@ -190,6 +222,39 @@ test("handles forward, wait, other-side, and why-not-that-line follow-up prompts
   assert.match(whyNotReply, /直接碰到用神、世爻或应爻/u);
 });
 
+test("handles force-push and remedy-change follow-up prompts", () => {
+  const projectReading = createReading({
+    question: "这个项目能不能成？",
+    type: "事业",
+    lines: [8, 7, 6, 7, 7, 7],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  const pushLayerReply = buildReadingFollowUpReply({
+    record: projectReading,
+    question: "如果我现在强推，会卡在哪一层？",
+    thread: [{ role: "assistant", content: buildReadingFollowUpWelcome(projectReading) }],
+  });
+  assert.match(pushLayerReply, /资源、角色边界和承接条件|真正落地/u);
+  assert.match(pushLayerReply, /最容易卡住的/u);
+
+  const approvalReading = createReading({
+    question: "今年落户能不能成？",
+    type: "审批",
+    lines: [9, 7, 8, 7, 7, 6],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  const remedyReply = buildReadingFollowUpReply({
+    record: approvalReading,
+    question: "如果我先把材料补齐，那这个判断会不会变？",
+    thread: [{ role: "assistant", content: buildReadingFollowUpWelcome(approvalReading) }],
+  });
+  assert.match(remedyReply, /材料、资格和审核承接/u);
+  assert.match(remedyReply, /这条卦当然可能会往更顺的方向变/u);
+  assert.match(remedyReply, /过程更新|结果更新|真的补实了/u);
+});
+
 test("handles compare, evidence-trace, and apparent-contradiction follow-up prompts", () => {
   const reading = createReading({
     question: "我现在适不适合换工作？",
@@ -276,6 +341,84 @@ test("handles changed-situation and highest-priority-validation follow-up prompt
   assert.match(validateReply, /如果你只能先验证一句/u);
   assert.match(validateReply, /优先盯这句|优先盯和这一步动作直接对应的那层/u);
   assert.match(validateReply, /先验证最薄的那一层|信息增量最大/u);
+});
+
+test("distinguishes formal node from final approval in follow-up replies", () => {
+  const reading = createReading({
+    question: "今年落户能不能成？",
+    type: "审批",
+    lines: [9, 7, 8, 7, 7, 6],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  const reply = buildReadingFollowUpReply({
+    record: reading,
+    question: "这算正式通过了吗？",
+    thread: [{ role: "assistant", content: buildReadingFollowUpWelcome(reading) }],
+  });
+
+  assert.match(reply, /先按总裁决顺序看/u);
+  assert.match(reply, /受理编号和正式审核节点/u);
+  assert.match(reply, /最后批复/u);
+  assert.match(reply, /还不等于|分开/u);
+});
+
+test("distinguishes formal arrangement from final stability in follow-up replies", () => {
+  const reading = createReading({
+    question: "这段关系能不能稳下来？",
+    type: "感情",
+    lines: [7, 7, 8, 9, 7, 6],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  const reply = buildReadingFollowUpReply({
+    record: reading,
+    question: "是不是已经稳了？",
+    thread: [{ role: "assistant", content: buildReadingFollowUpWelcome(reading) }],
+  });
+
+  assert.match(reply, /明确安排和稳定态度节点/u);
+  assert.match(reply, /真正稳住关系/u);
+  assert.match(reply, /还不等于|分开/u);
+});
+
+test("explains current stage and remaining gap for approval follow-up replies", () => {
+  const reading = createReading({
+    question: "今年落户能不能成？",
+    type: "审批",
+    lines: [9, 7, 8, 7, 7, 6],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  const reply = buildReadingFollowUpReply({
+    record: reading,
+    question: "我现在到底走到哪一步了？",
+    thread: [{ role: "assistant", content: buildReadingFollowUpWelcome(reading) }],
+  });
+
+  assert.match(reply, /受理编号和正式审核节点/u);
+  assert.match(reply, /前面|之前|开始往/u);
+  assert.match(reply, /最后批复/u);
+  assert.match(reply, /最值得继续盯的还是/u);
+});
+
+test("explains remaining layer before final landing for project follow-up replies", () => {
+  const reading = createReading({
+    question: "这个项目能不能成？",
+    type: "事业",
+    lines: [8, 7, 6, 7, 7, 7],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  const reply = buildReadingFollowUpReply({
+    record: reading,
+    question: "离最后落地还差哪一层？",
+    thread: [{ role: "assistant", content: buildReadingFollowUpWelcome(reading) }],
+  });
+
+  assert.match(reply, /明确分工和继续承接节点|真正落地/u);
+  assert.match(reply, /离最后还差哪一层|现实承接/u);
+  assert.match(reply, /现实承接|继续盯/u);
 });
 
 test("handles re-judgment and anti-misread follow-up prompts", () => {
@@ -470,6 +613,18 @@ test("builds timing-first conclusion for approval questions", () => {
   assert.match(approvalReading.judgmentNarrative, /应期|动爻|空破|月份|批复/);
   assert.match(approvalReading.leadVerdict, /结论先看：.*。 时间上.*。 关键在/u);
   assert.match(approvalReading.plainConclusion, /获批|见批复/);
+});
+
+test("surfaces conflict-priority plain lead in lead verdict for timing questions", () => {
+  const timingReading = createReading({
+    question: "这件事什么时候真正落地？",
+    type: "事业",
+    lines: [7, 8, 8, 7, 7, 6],
+    now: new Date("2026-05-02T10:00:00+08:00"),
+  });
+
+  assert.match(timingReading.leadVerdict, /先别把眼前的受理、拍板、安排或继续承接直接当成已经成了|先分清现在只是进了节点/u);
+  assert.match(timingReading.leadVerdict, /时间题要先分清眼前是在走过程|真正落地的时点/u);
 });
 
 test("gives a direct will-or-wont layoff conclusion before explanation", () => {
@@ -1242,6 +1397,7 @@ test("prioritizes unlock signals before pointed month in timing basis text", () 
   assert.match(basis, /独发动爻先点/);
   assert.match(basis, /旬空|月破|伏神未透/);
   assert.match(basis, /前置关口|解锁后的落地参考/);
+  assert.match(basis, /正式审核节点|最后批复/);
 });
 
 test("prioritizes key moving line for timing when many moving lines appear", () => {
@@ -1259,11 +1415,13 @@ test("prioritizes key moving line for timing when many moving lines appear", () 
     structuredJudgment: timingReading.structuredJudgment,
   });
 
-  assert.match(timingReading.plainConclusion, /更像在.*前后.*见结果|真正落批|真正见结果/);
+  assert.match(timingReading.plainConclusion, /更像在.*前后.*见结果|真正落批|真正见结果|走到真正落地/);
   assert.match(timingReading.plainConclusion, /更像在定结果时间|过程波动|先起波动/);
+  assert.match(timingReading.plainConclusion, /明确分工和继续承接节点|真正落地/);
   assert.match(basis, /动爻不止一处|关键动线/);
   assert.match(basis, /更像在定结果时间|优先参考/);
   assert.match(basis, /更像过程里的先起波动|背景摇动/);
+  assert.match(basis, /明确分工和继续承接节点|真正落地/);
 });
 
 test("explains unlock order before key timing line when many moving lines and timing gates coexist", () => {
@@ -1285,9 +1443,11 @@ test("explains unlock order before key timing line when many moving lines and ti
   assert.match(timingReading.plainConclusion, /先出空，再看点月/);
   assert.match(timingReading.plainConclusion, /关键动线点出的巳月|二爻官鬼巳火/);
   assert.match(timingReading.plainConclusion, /过程里的波动|过程里的先起波动|不先定最后结果/);
+  assert.match(timingReading.plainConclusion, /明确分工和继续承接节点|真正落地/);
   assert.match(basis, /先把前置关口解开|先出空，再看点月/);
   assert.match(basis, /关键动线点出的巳月|二爻官鬼巳火/);
   assert.match(basis, /第一道关口|更可能坐实的时点/);
+  assert.match(basis, /明确分工和继续承接节点|真正落地/);
 });
 
 test("builds full unlock priority order for layered timing conflicts", () => {
@@ -1926,9 +2086,12 @@ test("uses dominant yongshen-moving line to sharpen approval actions and recheck
     structuredJudgment: approvalReading.structuredJudgment,
   });
 
+  assert.match(action.action, /先按总裁决顺序/u);
   assert.match(action.action, /直接碰到用神的那条主导线/);
   assert.match(action.action, /核心承接条件/);
+  assert.match(action.criteria, /优先不是看结果漂不漂亮|先确认/u);
   assert.match(action.criteria, /核心条件先站住|表面推进/);
+  assert.match(recheck, /复核也先按总裁决顺序看/u);
   assert.match(recheck, /直接碰到用神的那条主导线很快转实/);
 });
 
@@ -1957,6 +2120,56 @@ test("uses dominant other-side move line to sharpen travel actions and recheck c
   assert.match(action.action, /对面、对象或流程端/);
   assert.match(action.criteria, /一时松口|继续往下承接/);
   assert.match(recheck, /对面、对象或流程端很快继续往下承接/);
+});
+
+test("surfaces conflict-priority order in action and recheck when signals are gate-heavy", () => {
+  const action = buildRuleDrivenActionExperiment({
+    question: "今年落户能不能成？",
+    type: "审批",
+    structuredJudgment: {
+      movingLines: {
+        dominantTarget: "yongshen",
+        dominantSignal: "回头生",
+        summary: "先看二爻父母亥水这条主导动线；它直接碰到用神，后面更可能继续往下承接。",
+      },
+      conflictPriority: {
+        summary: "先看资格层卡点，再看主导线和节点层。",
+        gates: ["旬空未出", "月破未复"],
+        dominantAxis: "二爻父母亥水这条主导动线",
+        stageAxis: "先分受理和正式审核，再看最后批复",
+      },
+      timingProgression: {
+        summary: "先出月，再出空，最后再看点月",
+      },
+    },
+  });
+
+  const recheck = buildRuleDrivenRecheckSignal({
+    question: "今年落户能不能成？",
+    type: "审批",
+    structuredJudgment: {
+      movingLines: {
+        dominantTarget: "yongshen",
+        dominantSignal: "回头生",
+        summary: "先看二爻父母亥水这条主导动线；它直接碰到用神，后面更可能继续往下承接。",
+      },
+      conflictPriority: {
+        summary: "先看资格层卡点，再看主导线和节点层。",
+        gates: ["旬空未出", "月破未复"],
+        dominantAxis: "二爻父母亥水这条主导动线",
+        stageAxis: "先分受理和正式审核，再看最后批复",
+      },
+      timingProgression: {
+        summary: "先出月，再出空，最后再看点月",
+      },
+    },
+  });
+
+  assert.match(action.action, /先按总裁决顺序/u);
+  assert.match(action.action, /旬空未出|月破未复/u);
+  assert.match(action.criteria, /优先不是看结果漂不漂亮|先确认/u);
+  assert.match(recheck, /复核也先按总裁决顺序看/u);
+  assert.match(recheck, /旬空未出|月破未复/u);
 });
 
 test("uses dominant other-side move line to sharpen relationship actions and recheck cues", () => {

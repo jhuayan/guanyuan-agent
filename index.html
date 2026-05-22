@@ -91,7 +91,7 @@
               <div class="panel-body">
                 <div class="field">
                   <label for="question">你想问什么？</label>
-                  <textarea id="question">我最近适不适合换工作？</textarea>
+                  <textarea id="question" placeholder="例如：我最近适不适合换工作？"></textarea>
                 </div>
 
                 <div class="question-trace" id="questionTrace" hidden>
@@ -246,7 +246,33 @@
             <div class="status-pill"><span class="dot"></span> 已保存卦例</div>
           </div>
 
-          <div class="reading-layout">
+          <div class="reading-empty-state" id="readingEmptyState" hidden>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>还没有起卦结果</h2>
+                <p>先定问，再起卦。完成一次起卦后，这里才会生成完整的卦象解读、断语、装卦表和多轮追问。</p>
+              </div>
+              <div class="panel-body">
+                <div class="reading-empty-grid">
+                  <div class="reading-empty-card">
+                    <strong>1. 先把问题收清</strong>
+                    <p>尽量一事一问，把你最想确认的那一个点写清楚，比如“这次合作能不能成”“我现在适不适合换工作”。</p>
+                  </div>
+                  <div class="reading-empty-card">
+                    <strong>2. 选择起卦方式</strong>
+                    <p>可以直接自动摇卦，也可以切到手动输入，把你已经摇好的六次结果按顺序填进去。</p>
+                  </div>
+                  <div class="reading-empty-card">
+                    <strong>3. 完成起卦后再看这里</strong>
+                    <p>系统会先给明确结论，再给专业断语、装卦排盘、行动建议，以及围绕这条卦的多轮追问。</p>
+                  </div>
+                </div>
+                <p class="screen-note">你现在可以回到左侧的「定问工作台」，写下问题后点击「开始摇卦」。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reading-layout" id="readingContentLayout">
             <aside class="panel">
               <div class="panel-header">
                 <h2>卦象信息</h2>
